@@ -1,0 +1,751 @@
+{
+  "entities": {
+    "PublicSiteConfig": {
+      "title": "PublicSiteConfig",
+      "description": "Shared public configuration for the 12-day birthday countdown site.",
+      "type": "object",
+      "properties": {
+        "birthdayDate": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional ISO local datetime override for the birthday countdown target."
+        },
+        "countdownMode": {
+          "type": "string",
+          "enum": ["12-hour", "12-day"],
+          "maxLength": 16,
+          "description": "Countdown cadence mode: '12-hour' (12 hours on birthday day) or '12-day' (12 calendar days)."
+        },
+        "day12Mode": {
+          "type": "string",
+          "enum": ["public", "code", "unset"],
+          "maxLength": 16,
+          "description": "Whether Day 12 opens automatically or requires a secret code."
+        },
+        "day12Public": {
+          "type": "object",
+          "description": "Public Day 12 surprise payload when day12Mode is public."
+        },
+        "finalVaultPublic": {
+          "type": "object",
+          "description": "Public configuration for the Day 0 Final Birthday Vault."
+        },
+        "customInkColor": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color for the guestbook fountain pen inkwell."
+        },
+        "nebulaColor": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color for the night sky nebula pulse."
+        },
+        "deskBackground": {
+          "type": "object",
+          "description": "Desk background texture preset and tile settings."
+        },
+        "openingPhotoUrl": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Optional override URL or data URL for the opening Polaroid photo."
+        },
+        "midnightWishEnabled": {
+          "type": "boolean",
+          "description": "Whether the Day 0 Midnight Wish composer is active."
+        },
+        "guestbookLocked": {
+          "type": "boolean",
+          "description": "Whether the Visitor Guestbook is sealed until Day 0."
+        },
+        "journalLocked": {
+          "type": "boolean",
+          "description": "Whether the Constellation Journal is sealed."
+        },
+        "mainFilmUnlocked": {
+          "type": "boolean",
+          "description": "Whether the main Birthday Film section is manually unlocked for visitors."
+        },
+        "resetVersion": {
+          "type": "number",
+          "description": "Monotonic version number incremented when the host resets visitor progress."
+        },
+        "cardResetVersions": {
+          "type": "object",
+          "description": "Per-day monotonic reset timestamps keyed by day number string ('1'..'12')."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "day12Mode",
+        "customInkColor",
+        "nebulaColor",
+        "midnightWishEnabled",
+        "guestbookLocked",
+        "journalLocked",
+        "resetVersion",
+        "updatedAt"
+      ]
+    },
+    "EncryptedCheckpoint": {
+      "title": "EncryptedCheckpoint",
+      "description": "AES-GCM-256 encrypted daily checkpoint payload stored publicly without leaking plaintext secrets.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "number",
+          "description": "Countdown checkpoint day (1 through 12)."
+        },
+        "salt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9+/=]+$",
+          "description": "Base64 PBKDF2 salt."
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9+/=]+$",
+          "description": "Base64 AES-GCM initialization vector."
+        },
+        "ct": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750000,
+          "pattern": "^[A-Za-z0-9+/=]+$",
+          "description": "Base64 AES-GCM ciphertext."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for encrypted checkpoint retrieval."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of checkpoint update."
+        }
+      },
+      "required": ["day", "salt", "iv", "ct", "isPublic", "updatedAt"]
+    },
+    "HostDraft": {
+      "title": "HostDraft",
+      "description": "Admin-only saved draft for each checkpoint day, Day 12 showcase, or Day 0 Final Vault.",
+      "type": "object",
+      "properties": {
+        "draftKind": {
+          "type": "string",
+          "enum": ["checkpoint", "day12", "final_vault"],
+          "maxLength": 24,
+          "description": "Kind of host draft."
+        },
+        "day": {
+          "type": "number",
+          "description": "Day number (0 through 12)."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified host admin email owning this draft."
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Checkpoint experience format."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["public", "code"],
+          "maxLength": 16,
+          "description": "Unlock mode for Day 12 or checkpoint."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Checkpoint headline title."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Checkpoint caption or message."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Media URL or compressed image data URL."
+        },
+        "envelopePrompt": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "letterSalutation": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "letterBody": {
+          "type": "string",
+          "maxLength": 6500
+        },
+        "letterSignoff": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "letterPaperTint": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "quizQuestion": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "quizOptions": {
+          "type": "array"
+        },
+        "quizCorrectIndex": {
+          "type": "number"
+        },
+        "quizHint": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "quizSuccessNote": {
+          "type": "string",
+          "maxLength": 700
+        },
+        "videoAspect": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "reelFilter": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "requireMiniGame": {
+          "type": "boolean"
+        },
+        "miniGamePromptOverride": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "stampLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "clueFragment": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "unlockCode": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Host-only remembered unlock code."
+        },
+        "vaultConfig": {
+          "type": "object",
+          "description": "Day 0 Final Vault host draft configuration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["draftKind", "day", "ownerEmail", "updatedAt"]
+    },
+    "CustomSticker": {
+      "title": "CustomSticker",
+      "description": "Custom PNG sticker crafted in the Host Sticker Studio.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 680000
+        },
+        "style": {
+          "type": "string",
+          "enum": ["diecut", "raw", "circle"],
+          "maxLength": 16
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "label", "dataUrl", "style", "isPublic", "createdAt"]
+    },
+    "MailboxMessage": {
+      "title": "MailboxMessage",
+      "description": "Vintage Mailbox letter authored by the host and optionally revealed to visitors.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sender": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "revealed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "sender", "title", "body", "revealed", "createdAt", "updatedAt"]
+    },
+    "GuestbookNote": {
+      "title": "GuestbookNote",
+      "description": "Visitor-signed guestbook card with optional fountain-pen signature.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "signatureDataUrl": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "inkColor": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "publicVisible": {
+          "type": "boolean"
+        },
+        "seenByHost": {
+          "type": "boolean",
+          "description": "Whether the host has opened the Admin Panel and viewed this specific guestbook note."
+        },
+        "hostSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the host first viewed this entry in the Admin Panel, or null."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "author", "note", "signatureDataUrl", "inkColor", "publicVisible", "createdAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Explicit admin UID allowlist document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "PublicUnlock": {
+      "title": "PublicUnlock",
+      "description": "Globally unlocked checkpoint card payload persisted after the recipient enters the correct code so subsequent visitors see it open.",
+      "type": "object",
+      "properties": {
+        "day": { "type": "number" },
+        "type": { "type": "string", "maxLength": 24 },
+        "label": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 160 },
+        "caption": { "type": "string", "maxLength": 1000 },
+        "mediaUrl": { "type": "string", "maxLength": 450000 },
+        "envelopePrompt": { "type": "string", "maxLength": 160 },
+        "letterSalutation": { "type": "string", "maxLength": 120 },
+        "letterBody": { "type": "string", "maxLength": 6500 },
+        "letterSignoff": { "type": "string", "maxLength": 120 },
+        "letterPaperTint": { "type": "string", "maxLength": 24 },
+        "quizQuestion": { "type": "string", "maxLength": 300 },
+        "quizOptions": { "type": "array" },
+        "quizCorrectIndex": { "type": "number" },
+        "quizHint": { "type": "string", "maxLength": 240 },
+        "quizSuccessNote": { "type": "string", "maxLength": 700 },
+        "videoAspect": { "type": "string", "maxLength": 16 },
+        "reelFilter": { "type": "string", "maxLength": 24 },
+        "requireMiniGame": { "type": "boolean" },
+        "miniGamePromptOverride": { "type": "string", "maxLength": 200 },
+        "stampLabel": { "type": "string", "maxLength": 60 },
+        "clueFragment": { "type": "string", "maxLength": 200 },
+        "isPublic": { "type": "boolean" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["day", "type", "label", "title", "caption", "isPublic", "unlockedAt"]
+    },
+    "CheckpointActivity": {
+      "title": "CheckpointActivity",
+      "description": "Host-visible telemetry tracking when the recipient unlocked a checkpoint via code, cracked its wax seal, and opened/viewed the card.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "number",
+          "description": "Countdown checkpoint day (1 through 12)."
+        },
+        "cardTitle": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Headline title of the checkpoint card when opened."
+        },
+        "cardType": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Card format (photo, line, voice, trailer, reel, letter, quiz)."
+        },
+        "unlockedByCode": {
+          "type": "boolean",
+          "description": "Whether the card was unlocked by entering a secret code."
+        },
+        "unlockMethod": {
+          "type": "string",
+          "enum": ["code", "public", "none"],
+          "maxLength": 16,
+          "description": "How the card was opened by the visitor."
+        },
+        "unlockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when code unlock first occurred, or null."
+        },
+        "sealBroken": {
+          "type": "boolean",
+          "description": "Whether the visitor cracked the wax seal / opened the card content."
+        },
+        "sealBrokenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the wax seal was first cracked, or null."
+        },
+        "seenByVisitor": {
+          "type": "boolean",
+          "description": "Whether the visitor has viewed the revealed card."
+        },
+        "firstSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the visitor's first view, or null."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the visitor's most recent view, or null."
+        },
+        "viewCount": {
+          "type": "number",
+          "description": "Total number of visitor opens/views for this card."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last activity update."
+        }
+      },
+      "required": [
+        "day",
+        "cardTitle",
+        "cardType",
+        "unlockedByCode",
+        "unlockMethod",
+        "unlockedAt",
+        "sealBroken",
+        "sealBrokenAt",
+        "seenByVisitor",
+        "firstSeenAt",
+        "lastSeenAt",
+        "viewCount",
+        "updatedAt"
+      ]
+    },
+    "GuestbookActivity": {
+      "title": "GuestbookActivity",
+      "description": "Host-visible read receipt tracking when a visitor opens or clicks an individual guestbook note.",
+      "type": "object",
+      "properties": {
+        "noteId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the signed guestbook note."
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Author name displayed on the guestbook note."
+        },
+        "seenByVisitor": {
+          "type": "boolean",
+          "description": "Whether the visitor clicked or opened this guestbook note."
+        },
+        "firstSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the first view."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent view."
+        },
+        "viewCount": {
+          "type": "number",
+          "description": "Number of visitor views recorded for this note."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last read receipt update."
+        }
+      },
+      "required": [
+        "noteId",
+        "author",
+        "seenByVisitor",
+        "firstSeenAt",
+        "lastSeenAt",
+        "viewCount",
+        "updatedAt"
+      ]
+    },
+    "InsideMediaItem": {
+      "title": "InsideMediaItem",
+      "description": "Host-uploaded photo, video clip URL, or editorial caption for a Main Inside slot.",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique slot identifier inside Main Inside (e.g. opening-polaroid, cf-cf1, album-123)."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "hero_clips",
+            "photo_table",
+            "timeline",
+            "carousel",
+            "magazine",
+            "chambers",
+            "foodie",
+            "cafe_menu",
+            "qa_notes",
+            "legal_fir"
+          ],
+          "maxLength": 24,
+          "description": "Main Inside section category."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["photo", "video", "text"],
+          "maxLength": 16,
+          "description": "Slot media type."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Compressed image data URL, /api/media path, public http(s) URL, or empty string."
+        },
+        "tag": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional tag or badge label displayed on the card."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Optional heading or photo label override."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional caption or note override."
+        },
+        "extra": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Optional extra editorial body, era badge, pull quote, or duration."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for Main Inside media."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["slotId", "category", "kind", "mediaUrl", "isPublic", "updatedAt"]
+    },
+    "MediaLibraryAsset": {
+      "title": "MediaLibraryAsset",
+      "description": "Centralized host media library photo or video asset with usage tags.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique media asset ID."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["photo", "video"],
+          "maxLength": 16,
+          "description": "Media type: photo or video."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000,
+          "description": "Public HTTPS URL, /api/media path, or compressed image data URL."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Asset title shown in Global Media Library and pickers."
+        },
+        "usageTags": {
+          "type": "array",
+          "description": "Usage filter tags such as 'Road Day', 'Birthday Film', or 'General Gallery'."
+        },
+        "customTag": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional secondary custom label."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional host caption or usage notes."
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional MIME type."
+        },
+        "sizeBytes": {
+          "type": "number",
+          "description": "Optional asset byte size."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["id", "kind", "mediaUrl", "title", "usageTags", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/public_config/{configId}": {
+      "schema": { "$ref": "#/entities/PublicSiteConfig" },
+      "description": "Publicly readable countdown configuration, Day 12 reveal, and Final Vault public state."
+    },
+    "/checkpoints/{dayId}": {
+      "schema": { "$ref": "#/entities/EncryptedCheckpoint" },
+      "description": "AES-GCM encrypted daily checkpoint payloads (day-1 through day-12)."
+    },
+    "/public_unlocks/{dayId}": {
+      "schema": { "$ref": "#/entities/PublicUnlock" },
+      "description": "Globally unlocked daily checkpoint cards after code verification (day-1 through day-12)."
+    },
+    "/checkpoint_activity/{dayId}": {
+      "schema": { "$ref": "#/entities/CheckpointActivity" },
+      "description": "Host-readable activity ledger recording visitor code unlocks, wax-seal opens, and card views."
+    },
+    "/guestbook_activity/{noteId}": {
+      "schema": { "$ref": "#/entities/GuestbookActivity" },
+      "description": "Host-readable read receipts recording when visitors view individual guestbook cards."
+    },
+    "/host_drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/HostDraft" },
+      "description": "Admin-only saved drafts for each checkpoint day, Day 12 showcase, and Day 0 Vault."
+    },
+    "/stickers/{stickerId}": {
+      "schema": { "$ref": "#/entities/CustomSticker" },
+      "description": "Custom PNG stickers published by the host."
+    },
+    "/mailbox_messages/{msgId}": {
+      "schema": { "$ref": "#/entities/MailboxMessage" },
+      "description": "Vintage Mailbox letters; visitors can only read letters with revealed == true."
+    },
+    "/guestbook_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/GuestbookNote" },
+      "description": "Signed guestbook cards; visitors can create when guestbookLocked == false and read public notes."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Verified host administrator profiles."
+    },
+    "/inside_media/{slotId}": {
+      "schema": { "$ref": "#/entities/InsideMediaItem" },
+      "description": "Host-uploaded photos, clips, and captions rendered inside the Main Inside birthday film."
+    },
+    "/media_library/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaLibraryAsset" },
+      "description": "Admin-managed Global Media Library catalog with batch usage tags."
+    }
+  }
+}

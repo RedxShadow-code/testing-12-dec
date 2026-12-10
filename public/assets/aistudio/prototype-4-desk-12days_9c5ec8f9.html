@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Table for You</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Inter+Tight:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#e4e2dd;--paper:#fffefa;--ink:#111;--red:#dc2626;--yel:#facc15;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#1c1b19}}
+:root[data-theme="dark"]{--desk:#1c1b19}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:var(--desk);color:var(--ink);font:500 1rem "Inter Tight",sans-serif;overflow-x:hidden;padding-bottom:5rem}
+.s{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2.4rem 3rem;padding:3rem 1.25rem 2rem;position:relative}
+.ring{position:absolute;width:150px;height:150px;border-radius:50%;border:7px solid rgba(110,70,40,.16);right:6%;bottom:2%}
+.tp{position:absolute;width:90px;height:26px;background:rgba(250,204,21,.8);top:-12px;left:50%;margin-left:-45px;transform:rotate(-3deg)}
+.pp{position:relative;background:var(--paper);box-shadow:3px 4px 0 rgba(0,0,0,.28);color:#111}
+.dr{transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--r,0deg));touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;animation:in .7s steps(6) both;animation-delay:var(--d,0s)}
+.dr:active{box-shadow:6px 9px 0 rgba(0,0,0,.25)}
+@keyframes in{from{opacity:0;margin-top:30px}}
+.note{--r:-1.5deg;padding:2.6rem 2.2rem 2rem 3.2rem;max-width:26rem;background-image:repeating-linear-gradient(180deg,transparent 0 33px,#d6dbe8 33px 34px)}
+.note:after{content:"";position:absolute;left:2.2rem;top:0;bottom:0;width:2px;background:#f2a1a1}
+small{font:400 .72rem "Courier Prime",monospace;letter-spacing:.12em;text-transform:uppercase;color:#666}
+.note h1{margin:.2rem 0 0;font:700 clamp(5rem,22vw,9rem)/.85 Caveat,cursive}
+.note svg{width:62%;display:block;margin:-.2rem 0 .6rem;fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.note svg path{stroke-dasharray:300;stroke-dashoffset:300;animation:dw 1s .7s steps(10) forwards}
+@keyframes dw{to{stroke-dashoffset:0}}
+.note p{margin:0;font:700 1.7rem/1.15 Caveat,cursive}
+.col{display:grid;gap:2rem;justify-items:center}
+.tk{--r:2deg;--d:.25s;background:var(--red);color:#fff;padding:1.2rem 1.6rem 1.2rem 2.4rem;font-family:"Courier Prime",monospace;border-left:6px dotted var(--desk)}
+.tk small{display:block;color:#fff;letter-spacing:.2em}
+.tk b{display:block;font-size:clamp(1.8rem,8vw,2.6rem);letter-spacing:.04em;margin:.3rem 0}
+.tk div{display:flex;gap:1.4rem;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase}
+.pol{--r:3deg;--d:.5s;padding:.8rem .8rem 0;width:min(260px,70vw)}
+.ph{aspect-ratio:1;overflow:hidden;background:#d7d4cc;position:relative}
+.ph svg{width:100%;height:100%;display:block;transition:filter .6s}
+.ph i{position:absolute;right:.5rem;bottom:.4rem;font:700 .8rem "Courier Prime",monospace;color:#ff9f43;font-style:normal;text-shadow:0 0 2px #7f1d1d}
+.pol p{margin:0;padding:.4rem 0 .7rem;text-align:center;font:700 1.6rem/1 Caveat,cursive}
+.pol p small{display:block;margin-top:.2rem}
+.st{--r:-4deg;--d:.75s;background:var(--yel);padding:1rem 1.2rem;width:10rem;min-height:5.6rem;font:700 1.55rem/1.05 Caveat,cursive;border:0;text-align:left}
+/* clothesline */
+.lg{max-width:900px;margin:0 auto;padding:1rem 1.25rem 2rem}
+.lab{margin:0;font:700 2.2rem/1 Caveat,cursive}
+.sub{margin:.2rem 0 1.4rem;font:700 1.4rem Caveat,cursive;color:var(--red)}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:1.2rem 1rem}
+.cell{position:relative;padding-top:20px}
+.cell:before{content:"";position:absolute;top:10px;left:-.5rem;right:-.5rem;height:2px;background:#777}
+.dd{width:100%;min-height:128px;border:0;font:inherit;padding:1rem .5rem;text-align:center;cursor:pointer;transform-origin:50% 0;transform:rotate(var(--r));display:grid;place-items:center;align-content:center;gap:.2rem}
+.dd:before{content:"";position:absolute;top:-24px;left:50%;margin-left:-5px;width:10px;height:30px;background:var(--red);box-shadow:1px 2px 0 rgba(0,0,0,.3)}
+.dd b{font:700 3.2rem/1 Caveat,cursive}
+.dd.lock{background:#d9d6cf;color:#8a867c}
+.dd.lock:after{content:"";position:absolute;inset:50% -6px auto;height:20px;margin-top:-6px;background:rgba(250,204,21,.7);transform:rotate(-6deg)}
+.dd.today{background:var(--yel);animation:pu 1.2s steps(2) infinite}
+@keyframes pu{50%{transform:rotate(calc(var(--r) + 4deg))}}
+.dd.sk{animation:sk .4s steps(4)}
+@keyframes sk{25%{transform:rotate(calc(var(--r) - 5deg))}75%{transform:rotate(calc(var(--r) + 5deg))}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:1.25rem;z-index:50}
+.md{padding:2rem 1.6rem 1.4rem;width:min(360px,100%);text-align:center;transform:rotate(-1deg)}
+.bx{aspect-ratio:1;background:#d7d4cc;display:grid;place-items:center;margin:.8rem 0;font:400 .8rem "Courier Prime",monospace;color:#666}
+.bx.k{background:#111;color:#fff;font-size:2.4rem}
+.md p{margin:.4rem 0;font:700 1.7rem/1.1 Caveat,cursive}
+/* opening */
+.op{display:flex;flex-wrap:wrap;gap:2.4rem 2rem;justify-content:center;align-items:flex-start;padding:3.5rem 1.25rem}
+.fold{--r:-1deg;padding:2.4rem 2rem;width:min(30rem,100%);border-top:14px solid #111}
+.fold h1{margin:.3rem 0;font:700 clamp(2.8rem,11vw,4.6rem)/.9 Caveat,cursive}
+.fold h1 span{background:linear-gradient(transparent 55%,var(--yel) 55%)}
+.fold p{margin:0;font:700 1.6rem/1.1 Caveat,cursive}
+.ex{--r:2deg;width:200px;padding:.8rem;text-align:center;font:700 1.4rem Caveat,cursive}
+.ex .bx{margin:0 0 .3rem;aspect-ratio:4/5}
+.rc{--r:-2deg;width:250px;padding:1.2rem 1.2rem 1.6rem;font:400 .85rem/1.7 "Courier Prime",monospace;border-bottom:3px dashed #999}
+.rc div{display:flex;justify-content:space-between}
+.rc hr{border:0;border-top:1px dashed #111;margin:.5rem 0}
+button{font:inherit}
+.md button,.dev button{background:var(--yel);color:#111;border:0;padding:.45rem 1rem;font-weight:700;cursor:pointer;margin-top:.6rem}
+.dev{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;font-size:.85rem;z-index:99}
+.dev button{margin:0}
+.dev input{flex:1;min-width:110px;accent-color:var(--yel)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.note svg path{stroke-dashoffset:0}}
+.gr{display:block;position:relative}
+.rd{position:absolute;left:0;top:0;pointer-events:none}
+.dd{position:absolute;margin:0;min-height:112px;padding:.8rem .4rem;transform-origin:50% 0;opacity:0;translate:var(--fx) 30px;transition:opacity .5s steps(5),translate .5s steps(5)}
+.dd.in{opacity:1;translate:0 0}
+.dd:before{top:-10px;width:64px;height:20px;margin-left:-32px;background:rgba(250,204,21,.8);box-shadow:none;transform:rotate(-3deg)}
+.dd b{font-size:2.8rem}
+.car{position:absolute;left:0;top:0;width:60px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35));z-index:3;pointer-events:none}
+.fin{position:absolute;left:50%;width:200px;margin-left:-100px;padding:1.1rem;text-align:center;transform:rotate(-2deg);background:var(--red);color:#fff}
+.fin b{display:block;font:700 2.6rem/1 Caveat,cursive}.fin small{color:#fff}
+.cue{text-align:center;font:700 1.7rem Caveat,cursive;margin:0 0 .5rem;animation:bb 1.2s steps(2) infinite}
+@keyframes bb{50%{transform:translateY(8px)}}
+.note{translate:0 calc(var(--p,0)*-24px)}.tk{translate:0 calc(var(--p,0)*-60px)}.pol{translate:0 calc(var(--p,0)*-90px)}.st{translate:0 calc(var(--p,0)*-40px)}
+@media (prefers-reduced-motion:reduce){.dd{opacity:1;translate:none;transition:none}.car{display:none}}
+.dd.done:after{content:"✓";position:absolute;right:8px;top:2px;color:var(--red);font:700 1.8rem Caveat,cursive}
+.dd.miss small{color:var(--red);font-weight:700}
+.flag{position:absolute;right:-4px;top:-38px;width:3px;height:46px;background:#111}
+.flag:after{content:"";position:absolute;left:3px;top:0;border-left:28px solid var(--red);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.md input{font:700 1.5rem Caveat,cursive;text-align:center;border:2px solid #111;background:#fff;color:#111;padding:.4rem;width:100%;text-transform:uppercase;letter-spacing:.12em;margin-top:.4rem}
+.stp{display:inline-block;border:3px solid var(--red);color:var(--red);font:700 .85rem "Courier Prime",monospace;padding:.1rem .6rem;transform:rotate(-6deg);letter-spacing:.15em;margin-top:.4rem}
+.md.sk{animation:mk .4s steps(4)}
+@keyframes mk{25%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}}
+.dd{height:92px;min-height:92px;transform-origin:50% 100%}
+.dd:before{display:none}
+.dd b{font-size:2.5rem}
+.stk{position:absolute;left:50%;margin-left:-3px;top:100%;width:6px;height:26px;background:#111}
+.dd.sw{animation:swg .38s steps(5)}
+@keyframes swg{20%{transform:rotate(calc(var(--r) - 14deg))}60%{transform:rotate(calc(var(--r) + 14deg))}}
+.dd.pop{animation:ppo .6s steps(6)}
+@keyframes ppo{from{transform:rotate(var(--r)) scale(1.4)}}
+.ov{animation:ofd .3s steps(3)}
+@keyframes ofd{from{opacity:0}}
+.md.fly{animation:fl .55s steps(6) both}
+@keyframes fl{from{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(-14deg);opacity:0}}
+.lk{width:64px;display:block;margin:0 auto .3rem;overflow:visible}
+.lk .sh{transform-origin:44px 32px;transition:transform .45s steps(5)}
+.lk.un .sh{transform:translateY(-14px) rotate(-30deg)}
+.lk.bad{animation:rt .4s steps(4)}
+@keyframes rt{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.stp.slam{animation:sl .45s steps(5) both}
+@keyframes sl{from{transform:scale(3) rotate(-20deg);opacity:0}}
+.cf{position:absolute;left:50%;top:35%;width:8px;height:12px;border:1px solid #111;animation:cf 1s steps(10) forwards;pointer-events:none}
+@keyframes cf{from{opacity:1}to{opacity:0;transform:translate(var(--cx),var(--cy)) rotate(var(--cr))}}
+</style>
+</head>
+<body>
+<main class="s" id="lock"><i class="ring"></i>
+  <div class="pp dr note"><i class="tp"></i>
+    <small>Table for You, no. 27</small>
+    <h1>Not yet.</h1>
+    <svg viewBox="0 0 200 20" aria-hidden="true"><path d="M4 12C40 4 90 16 130 8S185 12 196 7"/></svg>
+    <p>Come back on <span id="bd"></span>. I promise it’s worth the wait.</p>
+  </div>
+  <div class="col">
+    <div class="pp dr tk"><small>Admit one birthday</small><b><span data-u>00</span> : <span data-u>00</span> : <span data-u>00</span> : <span data-u>00</span></b><div><span>days</span><span>hrs</span><span>min</span><span>sec</span></div></div>
+    <div class="pp dr pol"><i class="tp" style="width:70px;margin-left:-35px"></i><div class="ph" id="ph"><i id="dt"></i></div><p>you, soon<small id="dv2"></small></p></div>
+    <button class="pp dr st" id="st">no peeking! (tap me)</button>
+  </div>
+</main>
+
+<section class="lg" id="lg">
+  <p class="lab">12 days, 12 little doors</p>
+  <p class="sub" id="stt"></p>
+  <div class="gr" id="gr"></div>
+</section>
+
+<main class="op" id="open" hidden>
+  <div class="pp dr fold"><i class="tp"></i><small>Case No. 27: The People vs. Boring Birthdays</small><h1>Happy birthday, <span id="nm"></span>!</h1><p>The court finds you guilty of making everyone around you happier.</p></div>
+  <div class="pp dr ex" style="--d:.2s"><i class="tp" style="width:60px;margin-left:-30px"></i><div class="bx">her photo</div>Exhibit A</div>
+  <div class="pp dr ex" style="--d:.35s;--r:-2deg"><div class="bx k">▶</div>Exhibit B: the kitchen</div>
+  <div class="pp dr ex" style="--d:.5s;--r:3deg"><div class="bx k">▶</div>Exhibit C: the drive</div>
+  <div class="pp dr rc" style="--d:.65s"><b>TABLE FOR YOU</b><hr><div><span>Cappuccino Mornings</span><span>3:14</span></div><div><span>Sunflower Season</span><span>2:48</span></div><div><span>Red Rose, Slow Song</span><span>3:30</span></div><hr><div><b>TOTAL</b><b>1 birthday</b></div><div><span>Tip</span><span>a coffee?</span></div></div>
+</main>
+
+<div class="ov" id="ov" hidden><div class="pp md"><i class="tp"></i><small id="mt"></small><div id="mb"></div><button id="cl">Close</button></div></div>
+
+<div class="dev">
+  <span>Prototype</span>
+  <label style="display:flex;gap:.5rem;align-items:center;flex:1;min-width:170px">Days left <input id="sl" type="range" min="0" max="30" aria-label="Days left"><b id="dv"></b></label>
+  <button id="b1">Preview opening</button><button id="b2" hidden>Back to desk</button>
+</div>
+
+<script>
+var C={name:"Her Name",bday:"2026-12-15T00:00:00"},demo=null,z=5,$=function(i){return document.getElementById(i)},B=new Date(C.bday);
+// [day, type, label, caption]  p photo, v voice, l line
+var D=[[12,"p","Childhood","Your one-line caption here"],[11,"l","Menu, item one","Her favourite food, in one line"],[10,"l","A song she hums","The title only, no more"],[9,"p","School days","Your one-line caption here"],[8,"l","In her words","One of her Instagram answers"],[7,"l","Sunflower fact","They always turn to the light. So do you."],[6,"p","College","Your one-line caption here"],[5,"v","Her voice","Five seconds from her cooking clip"],[4,"p","The drive","Photo with her car, plus a plate clue"],[3,"l","Ask her","Another answer, or a question people ask"],[2,"p","Then and now","Two photos, same smile"],[1,"l","Tomorrow","A riddle that points at the cake"]];
+$("nm").textContent=C.name;
+$("bd").textContent=B.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
+$("dt").textContent=String(B.getDate()).padStart(2,"0")+" "+String(B.getMonth()+1).padStart(2,"0")+" ’"+String(B.getFullYear()).slice(2);
+(function(){var s='<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#b91c1c"/><rect x="47" y="55" width="6" height="45" fill="#111"/>',k;
+ for(k=0;k<12;k++)s+='<ellipse cx="50" cy="22" rx="7" ry="17" fill="'+(k%2?"#facc15":"#fde047")+'" transform="rotate('+k*30+' 50 42)"/>';
+ $("ph").insertAdjacentHTML("afterbegin",s+'<circle cx="50" cy="42" r="14" fill="#3b1d0e"/><circle cx="50" cy="42" r="4" fill="#dc2626"/></svg>')})();
+document.querySelectorAll(".dr").forEach(function(e){var x=0,y=0,sx,sy,mv=0;
+ e.onpointerdown=function(ev){e.setPointerCapture(ev.pointerId);sx=ev.clientX-x;sy=ev.clientY-y;mv=0;e.style.zIndex=++z;
+  e.onpointermove=function(m){x=m.clientX-sx;y=m.clientY-sy;mv=1;e.style.setProperty("--tx",x+"px");e.style.setProperty("--ty",y+"px")};
+  e.onpointerup=function(){e.onpointermove=null}};
+ e.addEventListener("click",function(c){if(mv){c.stopImmediatePropagation();mv=0}},true)});
+var H=["Hint: it has candles.","Hint: come hungry.","Hint: it was made just for you.","No more hints. Wait for it!"],hi=0;
+$("st").onclick=function(){this.textContent=H[Math.min(hi++,3)]};
+function left(){return demo!==null?demo:Math.ceil((B-Date.now())/864e5)}
+function doors(){var d=left(),h="";
+ D.forEach(function(x,i){var n=x[0],s=n>d?"":n===d?"today":"lock";
+  h+='<div class="cell"><button class="pp dd '+s+'" style="--r:'+(((i*37)%7-3)*1.1)+'deg" data-i="'+i+'"><b>'+n+'</b><small>'+(s==="lock"?"opens in "+(d-n)+"d":s==="today"?"open today":"opened")+'</small></button></div>'});
+ $("gr").innerHTML=h;
+ $("stt").textContent=d>12?"The first door opens in "+(d-12)+" days":d>0?"Today’s door is waiting for you":"Today. It’s time.";
+ $("dv").textContent=d}
+function tick(){
+ var t=demo!==null?Date.now()+demo*864e5:B.getTime(),s=Math.max(0,Math.floor((t-Date.now())/1e3)),
+ v=[s/86400|0,s%86400/3600|0,s%3600/60|0,s%60],E=document.querySelectorAll("[data-u]");
+ for(var i=0;i<4;i++)E[i].textContent=String(v[i]).padStart(2,"0");
+ var p=1-Math.min(30,v[0])/30;
+ $("ph").firstChild.style.filter="blur("+((1-p)*9).toFixed(1)+"px) brightness("+(.3+.7*p).toFixed(2)+") saturate("+(.2+.8*p).toFixed(2)+")";
+ $("dv2").textContent="developing "+Math.round(p*100)+"%"}
+$("gr").onclick=function(e){var b=e.target.closest(".dd");if(!b)return;
+ if(b.classList.contains("lock")){b.classList.remove("sk");void b.offsetWidth;b.classList.add("sk");return}
+ var x=D[b.dataset.i];$("mt").textContent="Day "+x[0];
+ $("mb").innerHTML=(x[1]==="p"?'<div class="bx">her photo</div>':x[1]==="v"?'<div class="bx k">▶</div>':"")+"<p>"+x[2]+"</p><small>"+x[3]+"</small>";
+ $("ov").hidden=false};
+$("cl").onclick=function(){$("ov").hidden=true};
+$("ov").onclick=function(e){if(e.target===this)this.hidden=true};
+$("sl").oninput=function(){demo=+this.value;doors();tick()};
+$("sl").value=Math.max(0,Math.min(30,left()));
+function show(o){$("lock").hidden=o;$("lg").hidden=o;$("open").hidden=!o;$("b1").hidden=o;$("b2").hidden=!o;scrollTo(0,0)}
+$("b1").onclick=function(){show(true)};$("b2").onclick=function(){show(false)};
+doors();tick();setInterval(tick,1000);
+</script>
+<script>
+function doors(){var d=left(),g=$("gr"),W=g.clientWidth||340,A=Math.min(42,W*.11),dw=Math.max(96,Math.min(150,(W-2*A-56)/2)),Y0=110,SP=150,H=Y0+SP*11+230,rx=function(y){return W/2+A*Math.sin(y*.012)};
+ g.style.height=H+"px";
+ var p="M"+rx(0)+",0";for(var y=10;y<=H;y+=10)p+=" L"+rx(y).toFixed(1)+","+y;
+ var h='<svg class="rd" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+p+'" fill="none" stroke="#2b2b2b" stroke-width="46" stroke-linejoin="round"/><path id="dl" d="'+p+'" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 12"/></svg>';
+ D.forEach(function(x,i){var n=x[0],s=n>d?"":n===d?"today":"lock",yy=Y0+i*SP,L=i%2===0,cx=rx(yy),px=L?cx-48-dw:cx+48;
+  h+='<button class="pp dd '+s+'" style="--r:'+(((i*37)%7-3)*1.6)+'deg;--fx:'+(L?"-50px":"50px")+';left:'+Math.max(6,Math.min(W-dw-6,px))+'px;top:'+(yy-60)+'px;width:'+dw+'px" data-i="'+i+'"><b>'+n+'</b><small>'+(s==="lock"?"opens in "+(d-n)+"d":s==="today"?"open today":"opened")+'</small></button>'});
+ h+='<div class="fin pp" style="top:'+(H-170)+'px"><b>Birthday!</b><small>the road ends here</small></div><svg class="car" id="car" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 28V20l10-3 10-10h26l12 10h14v11z" fill="#dc2626" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 10h20l8 9H20z" fill="#facc15" stroke="#111" stroke-width="2"/><circle cx="22" cy="30" r="6.5" fill="#111"/><circle cx="62" cy="30" r="6.5" fill="#111"/></svg>';
+ g.innerHTML=h;
+ $("stt").textContent=d>12?"The first door opens in "+(d-12)+" days":d>0?"Today’s door is waiting for you":"Today. It’s time.";
+ $("dv").textContent=d;
+ g.querySelectorAll(".dd").forEach(function(b){io.observe(b)});mv()}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.2});
+function mv(){var g=$("gr"),c=$("car");if(!c||g.hidden)return;
+ var r=g.getBoundingClientRect(),H=g.clientHeight,W=g.clientWidth,A=Math.min(42,W*.11),p=Math.max(0,Math.min(1,(innerHeight*.55-r.top)/H)),y=p*H,x=W/2+A*Math.sin(y*.012),a=Math.atan(A*.012*Math.cos(y*.012))*57.3;
+ c.style.transform="translate("+(x-30)+"px,"+(y-15)+"px) rotate("+(90-a)+"deg)";
+ var l=$("dl");if(l)l.style.strokeDashoffset=-scrollY*.5;
+ document.documentElement.style.setProperty("--p",Math.min(1,scrollY/innerHeight).toFixed(3))}
+addEventListener("scroll",mv,{passive:true});addEventListener("resize",doors);
+$("lg").insertAdjacentHTML("afterbegin",'<p class="cue">scroll: the road to your birthday ↓</p>');
+doors();
+</script>
+<script>
+C.demo=true;
+var od=doors;removeEventListener("resize",od);removeEventListener("scroll",mv);
+var K={"12":"7a902c1b7a74a463b4cd46a4e9c7445766344b121f1bf0b4ea70d6fb0791eb6c","11":"2a4b6ad8799e8bcff1ac4c2140f81779cad563d2aa5168dbd21bdd86995dbb20","10":"fceb14dfceb3b515ded621474053e0f2b0dac9c5bdbd9820ebce761941ea5b33","9":"a3e0449edb185f064e638361013b928c4ca9d6fc01582242f965edc18944c36b","8":"a7a34504ecb4009c514f57773a040eb7f323acc29677aa123886e478232086af","7":"72112783bbefb069ca940f0669ef55f76199baebe6bb39545cb25105938633f9","6":"2fc29a12b73ebb5653731428eb7fdc359e8c12d146f909d9dcdcd36de43d1b0b","5":"6a98fe16f841023dd105013635c025be45c9f407abcedec5434cf2ad38be0ef6","4":"388320920c60cb2d75310e518fd542a8603d3b9941c8e86b9a693078cce42433","3":"bd21381a61f8208b1fe1054d6a6f30c1b68594a54ee053309904950e2127650c","2":"92142b10e7b6f2eff3167dd0bbb367fa2a3de251b6553a3c62f51589c8744911","1":"06b3d5fefd0e1b54c705f2cd4133afd84bfac0598722e6640ab9ad04de6177e9"},
+DM={12:"CHAI",11:"MANGO",10:"PEPPER",9:"SUNNY",8:"BUTTER",7:"CLOUD",6:"MAPLE",5:"CARAMEL",4:"SPARK",3:"COCOA",2:"LEMON",1:"CAKE"},
+U=[],cy=0,drv=0,seen=0,Y0=110,SP=150;
+try{U=JSON.parse(localStorage.getItem("tfy-u")||"[]")}catch(e){}
+function sv(){try{localStorage.setItem("tfy-u",JSON.stringify(U))}catch(e){}}
+function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("tfy:"+s.trim().toLowerCase())).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+function geo(){var g=$("gr"),W=g.clientWidth||340;return{g:g,W:W,A:Math.min(42,W*.11),H:Y0+SP*11+230}}
+function ty(d){var i=D.findIndex(function(x){return x[0]===d});return i>=0?Y0+i*SP:(d>12?0:geo().H-150)}
+function put(y){var G=geo(),c=$("car");if(!c)return;var x=G.W/2+G.A*Math.sin(y*.012),a=Math.atan(G.A*.012*Math.cos(y*.012))*57.3;c.style.transform="translate("+(x-30)+"px,"+(y-15)+"px) rotate("+(90-a)+"deg)"}
+function drive(){var t=ty(left()),f0=cy,s=performance.now(),id=++drv;
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){cy=t;put(t);return}
+ (function st(n){if(id!==drv)return;var k=Math.min(1,(n-s)/2400),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cy=f0+(t-f0)*e;put(cy);if(k<1)requestAnimationFrame(st)})(s)}
+doors=function(keep){var d=left(),G=geo(),W=G.W,A=G.A,H=G.H,dw=Math.max(96,Math.min(150,(W-2*A-56)/2)),rx=function(y){return W/2+A*Math.sin(y*.012)};
+ G.g.style.height=H+"px";
+ var p="M"+rx(0)+",0";for(var y=10;y<=H;y+=10)p+=" L"+rx(y).toFixed(1)+","+y;
+ var h='<svg class="rd" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+p+'" fill="none" stroke="#2b2b2b" stroke-width="46" stroke-linejoin="round"/><path id="dl" d="'+p+'" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 12"/></svg>';
+ D.forEach(function(x,i){var n=x[0],dn=U.indexOf(n)>=0,s=n<d?"lock":dn?"done":n===d?"today":"miss",yy=Y0+i*SP,L=i%2===0,cx=rx(yy),px=L?cx-48-dw:cx+48;
+  h+='<button class="pp dd '+s+(keep?" in":"")+'" style="--r:'+(((i*37)%7-3)*1.6)+'deg;--fx:'+(L?"-50px":"50px")+';left:'+Math.max(6,Math.min(W-dw-6,px))+'px;top:'+(yy-60)+'px;width:'+dw+'px" data-i="'+i+'">'+(s==="today"?'<i class="flag"></i>':"")+'<b>'+n+'</b><small>'+(s==="lock"?"opens in "+(d-n)+"d":s==="today"?"car is here":s==="miss"?"enter code":"unlocked")+'</small></button>'});
+ h+='<div class="fin pp" style="top:'+(H-170)+'px"><b>Birthday!</b><small>the road ends here</small></div><svg class="car" id="car" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 28V20l10-3 10-10h26l12 10h14v11z" fill="#dc2626" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 10h20l8 9H20z" fill="#facc15" stroke="#111" stroke-width="2"/><circle cx="22" cy="30" r="6.5" fill="#111"/><circle cx="62" cy="30" r="6.5" fill="#111"/></svg>';
+ G.g.innerHTML=h;
+ $("stt").textContent=d>12?"The road starts in "+(d-12)+" days":d>0?"The car is at checkpoint "+d+". Enter today’s code.":"Today. It’s time.";
+ $("dv").textContent=d;
+ G.g.querySelectorAll(".dd").forEach(function(b){io.observe(b)});
+ if(seen)drive();else put(cy)};
+function reveal(i){var x=D[i];$("mt").textContent="Checkpoint "+x[0];
+ $("mb").innerHTML='<span class="stp">UNLOCKED</span>'+(x[1]==="p"?'<div class="bx">her photo</div>':x[1]==="v"?'<div class="bx k">▶</div>':"")+"<p>"+x[2]+"</p><small>"+x[3]+"</small>";$("ov").hidden=false}
+function ask(i){var n=D[i][0];$("mt").textContent="Checkpoint "+n;
+ $("mb").innerHTML='<p>Enter today’s code</p><input id="cd" autocomplete="off" autocapitalize="characters" aria-label="Code"><br><button id="go">Unlock</button><small id="er" style="display:block;margin-top:.5rem;color:#dc2626"></small>'+(C.demo?'<small style="display:block;margin-top:.4rem">demo code: '+DM[n]+'</small>':"");
+ $("ov").hidden=false;var go=$("go");
+ $("cd").onkeydown=function(e){if(e.key==="Enter")go.click()};
+ go.onclick=function(){if(!window.crypto||!crypto.subtle){$("er").textContent="Can’t check codes in this browser.";return}
+  sha($("cd").value).then(function(h){if(h===K[n]){U.push(n);sv();reveal(i);doors(1)}else{$("er").textContent="Not quite. Check today’s code.";var m=document.querySelector(".md");m.classList.remove("sk");void m.offsetWidth;m.classList.add("sk")}})}}
+$("gr").onclick=function(e){var b=e.target.closest(".dd");if(!b)return;
+ if(b.classList.contains("lock")){b.classList.remove("sk");void b.offsetWidth;b.classList.add("sk");return}
+ var i=+b.dataset.i;if(U.indexOf(D[i][0])>=0)reveal(i);else ask(i)};
+new IntersectionObserver(function(es,o){if(es[0].isIntersecting){seen=1;o.disconnect();drive()}},{threshold:.08}).observe($("gr"));
+function sc(){var l=$("dl");if(l)l.style.strokeDashoffset=-scrollY*.5;document.documentElement.style.setProperty("--p",Math.min(1,scrollY/innerHeight).toFixed(3))}
+addEventListener("scroll",sc,{passive:true});addEventListener("resize",function(){doors(1)});
+doors();sc();
+</script>
+<script>
+Y0=150;SP=170;
+function geo(){var g=$("gr"),W=g.clientWidth||340,M=34,R=46,xl=M,xr=W-M,Ll=xr-xl-2*R,Ls=Ll+Math.PI*R+SP-2*R;return{g:g,W:W,R:R,xl:xl,xr:xr,Ll:Ll,Ls:Ls,tot:12*Ls+Ll,H:Y0+SP*12+190}}
+function tl(d){var G=geo();return d>12?0:d<=0?G.tot:(12-d)*G.Ls+G.Ll/2}
+function put(l){var P=$("rp"),c=$("car");if(!P||!c)return;try{var a=P.getPointAtLength(l),b=P.getPointAtLength(l+4),r=Math.atan2(b.y-a.y,b.x-a.x)*57.3;c.style.transform="translate("+(a.x-30)+"px,"+(a.y-15)+"px) rotate("+r+"deg)"}catch(e){}}
+function drive(){var t=tl(left()),f0=cy,s=performance.now(),id=++drv,du=Math.min(5200,1400+Math.abs(t-f0)*2.2);
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){cy=t;put(t);return}
+ (function st(n){if(id!==drv)return;var k=Math.min(1,(n-s)/du),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cy=f0+(t-f0)*e;put(cy);if(k<1)requestAnimationFrame(st)})(s)}
+doors=function(keep){var d=left(),G=geo(),W=G.W,R=G.R,xl=G.xl,xr=G.xr,H=G.H,dw=Math.min(112,W*.3),i,y,right;
+ G.g.style.height=H+"px";
+ var p="M"+(xl+R)+","+Y0;
+ for(i=0;i<13;i++){y=Y0+i*SP;right=i%2===0;p+=" L"+(right?xr-R:xl+R)+","+y;
+  if(i<12){if(right)p+=" A"+R+","+R+" 0 0 1 "+xr+","+(y+R)+" L"+xr+","+(y+SP-R)+" A"+R+","+R+" 0 0 1 "+(xr-R)+","+(y+SP);
+   else p+=" A"+R+","+R+" 0 0 0 "+xl+","+(y+R)+" L"+xl+","+(y+SP-R)+" A"+R+","+R+" 0 0 0 "+(xl+R)+","+(y+SP)}}
+ var h='<svg class="rd" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path id="rp" d="'+p+'" fill="none" stroke="#2b2b2b" stroke-width="46" stroke-linejoin="round"/><path id="dl" d="'+p+'" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 12"/></svg>';
+ D.forEach(function(x,i){var n=x[0],dn=U.indexOf(n)>=0,s=n<d?"lock":dn?"done":n===d?"today":"miss",yy=Y0+i*SP,cx=xl+R+G.Ll*(i%2?.7:.3),lf=Math.max(6,Math.min(W-dw-6,cx-dw/2));
+  h+='<button class="pp dd '+s+(keep?" in":"")+'" style="--r:'+(((i*37)%7-3)*.9)+'deg;--fx:'+(i%2?"50px":"-50px")+';left:'+lf+'px;top:'+(yy-139)+'px;width:'+dw+'px" data-i="'+i+'"><i class="stk"></i>'+(s==="today"?'<i class="flag"></i>':"")+'<b>'+n+'</b><small>'+(s==="lock"?"opens in "+(d-n)+"d":s==="today"?"car is here":s==="miss"?"enter code":"unlocked")+'</small></button>'});
+ h+='<div class="fin pp" style="top:'+(Y0+12*SP+50)+'px"><b>Birthday!</b><small>the road ends here</small></div><svg class="car" id="car" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 28V20l10-3 10-10h26l12 10h14v11z" fill="#dc2626" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 10h20l8 9H20z" fill="#facc15" stroke="#111" stroke-width="2"/><circle cx="22" cy="30" r="6.5" fill="#111"/><circle cx="62" cy="30" r="6.5" fill="#111"/></svg>';
+ G.g.innerHTML=h;
+ $("stt").textContent=d>12?"The road starts in "+(d-12)+" days":d>0?"The car is at checkpoint "+d+". Enter today’s code.":"Today. It’s time.";
+ $("dv").textContent=d;
+ G.g.querySelectorAll(".dd").forEach(function(b){io.observe(b)});
+ if(seen)drive();else put(cy)};
+cy=0;doors();sc();
+</script>
+<script>
+SP=200;var CPL=[],TOT=0,LK='<svg class="lk" viewBox="0 0 60 70" aria-hidden="true"><path class="sh" d="M16 32V22a14 14 0 0 1 28 0v10" fill="none" stroke="#111" stroke-width="6"/><rect x="8" y="30" width="44" height="34" fill="#facc15" stroke="#111" stroke-width="4"/><circle cx="30" cy="44" r="5" fill="#111"/><rect x="28" y="46" width="4" height="10" fill="#111"/></svg>';
+function tl(d){return d>12?0:d<=0?TOT:CPL[12-d]}
+doors=function(keep){var d=left(),G=geo(),W=G.W,xl=G.xl,xr=G.xr,H=G.H,dw=Math.min(112,W*.3),i,P=[[xl+30,Y0]],cp=[],R=function(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+ G.g.style.height=H+"px";
+ for(i=0;i<13;i++){var y=Y0+i*SP,rt=i%2===0,xe=rt?xr-6-R(i)*22:xl+6+R(i)*22,xs=P[P.length-1][0];
+  P.push([(xs+xe)/2+(R(i+40)-.5)*30,y+(R(i+80)-.5)*28]);cp.push(P.length-1);P.push([xe,y+(R(i+120)-.5)*10]);
+  if(i<12){var s=rt?1:-1;P.push([xe+s*16,y+SP*.35]);P.push([xe+s*2,y+SP*.62]);P.push([xe-s*34,y+SP])}}
+ var cum=[0],k,pd="M"+P[0][0].toFixed(1)+","+P[0][1].toFixed(1);
+ for(k=1;k<P.length;k++){cum[k]=cum[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);pd+=" L"+P[k][0].toFixed(1)+","+P[k][1].toFixed(1)}
+ CPL=cp.map(function(j){return cum[j]});TOT=cum[cum.length-1];
+ var h='<svg class="rd" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+pd+'" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="52" stroke-miterlimit="3" transform="translate(4 5)"/><path id="rp" d="'+pd+'" fill="none" stroke="#1a1a1a" stroke-width="46" stroke-miterlimit="3"/><path id="dl" d="'+pd+'" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 12"/></svg>';
+ D.forEach(function(x,i){var n=x[0],dn=U.indexOf(n)>=0,s=n<d?"lock":dn?"done":n===d?"today":"miss",q=P[cp[i]],lf=Math.max(6,Math.min(W-dw-6,q[0]-dw/2));
+  h+='<button class="pp dd '+s+(keep?" in":"")+'" style="--r:'+(((i*37)%7-3)*.9)+'deg;--fx:'+(i%2?"50px":"-50px")+';left:'+lf+'px;top:'+(q[1]-141)+'px;width:'+dw+'px" data-i="'+i+'"><i class="stk"></i>'+(s==="today"?'<i class="flag"></i>':"")+'<b>'+n+'</b><small>'+(s==="lock"?"opens in "+(d-n)+"d":s==="today"?"car is here":s==="miss"?"enter code":"unlocked")+'</small></button>'});
+ h+='<div class="fin pp" style="top:'+(Y0+12*SP+50)+'px"><b>Birthday!</b><small>the road ends here</small></div><svg class="car" id="car" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 28V20l10-3 10-10h26l12 10h14v11z" fill="#dc2626" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 10h20l8 9H20z" fill="#facc15" stroke="#111" stroke-width="2"/><circle cx="22" cy="30" r="6.5" fill="#111"/><circle cx="62" cy="30" r="6.5" fill="#111"/></svg>';
+ G.g.innerHTML=h;
+ $("stt").textContent=d>12?"The road starts in "+(d-12)+" days":d>0?"The car is at checkpoint "+d+". Enter today’s code.":"Today. It’s time.";
+ $("dv").textContent=d;
+ G.g.querySelectorAll(".dd").forEach(function(b){io.observe(b)});
+ if(seen)drive();else put(cy)};
+function fly(b){var m=document.querySelector(".md"),r=b.getBoundingClientRect(),q=m.getBoundingClientRect();
+ m.style.setProperty("--dx",(r.left+r.width/2-q.left-q.width/2)+"px");m.style.setProperty("--dy",(r.top+r.height/2-q.top-q.height/2)+"px");
+ m.classList.remove("fly");void m.offsetWidth;m.classList.add("fly");m.onanimationend=function(){m.classList.remove("fly")}}
+function burst(){var m=document.querySelector(".md"),c=["#dc2626","#facc15","#111","#fff"],i;
+ for(i=0;i<30;i++){var s=document.createElement("span");s.className="cf";s.style.background=c[i%4];s.style.setProperty("--cx",(Math.random()*320-160)+"px");s.style.setProperty("--cy",(Math.random()*340-140)+"px");s.style.setProperty("--cr",(Math.random()*720-360)+"deg");m.appendChild(s);setTimeout(function(e){e.remove()},1050,s)}}
+function reveal(i){var x=D[i];$("mt").textContent="Checkpoint "+x[0];
+ $("mb").innerHTML='<span class="stp slam">UNLOCKED</span>'+(x[1]==="p"?'<div class="bx">her photo</div>':x[1]==="v"?'<div class="bx k">▶</div>':"")+"<p>"+x[2]+"</p><small>"+x[3]+"</small>";$("ov").hidden=false}
+function ask(i){var n=D[i][0];$("mt").textContent="Checkpoint "+n;
+ $("mb").innerHTML=LK+'<p>Enter today’s code</p><input id="cd" autocomplete="off" autocapitalize="characters" aria-label="Code"><br><button id="go">Unlock</button><small id="er" style="display:block;margin-top:.5rem;color:#dc2626"></small>'+(C.demo?'<small style="display:block;margin-top:.4rem">demo code: '+DM[n]+'</small>':"");
+ $("ov").hidden=false;var go=$("go"),lk=document.querySelector(".lk");
+ $("cd").onkeydown=function(e){if(e.key==="Enter")go.click()};
+ go.onclick=function(){if(!window.crypto||!crypto.subtle){$("er").textContent="Can’t check codes in this browser.";return}
+  sha($("cd").value).then(function(h){if(h===K[n]){U.push(n);sv();go.disabled=true;lk.classList.add("un");burst();
+   setTimeout(function(){reveal(i);burst();doors(1);var b=document.querySelector('.dd[data-i="'+i+'"]');if(b)b.classList.add("pop")},950)}
+  else{$("er").textContent="Not quite. Check today’s code.";lk.classList.remove("bad");void lk.offsetWidth;lk.classList.add("bad");var m=document.querySelector(".md");m.classList.remove("sk");void m.offsetWidth;m.classList.add("sk")}})}}
+$("gr").onclick=function(e){var b=e.target.closest(".dd");if(!b)return;
+ if(b.classList.contains("lock")){b.classList.remove("sk");void b.offsetWidth;b.classList.add("sk");return}
+ b.classList.remove("sw");void b.offsetWidth;b.classList.add("sw");
+ setTimeout(function(){b.classList.remove("sw");var i=+b.dataset.i;if(U.indexOf(D[i][0])>=0)reveal(i);else ask(i);fly(b)},400)};
+cy=0;doors();sc();
+</script>
+<script>
+Y0=110;SP=160;
+doors=function(keep){var d=left(),G=geo(),W=G.W,A=Math.min(42,W*.11),dw=Math.min(112,Math.max(92,(W-2*A-56)/2)),Ye=Y0+SP*12,H=G.H,rx=function(y){return W/2+A*Math.sin(y*.012)},i,cum=[0],pd="M"+rx(0).toFixed(1)+",0",n=Ye/10;
+ G.g.style.height=H+"px";
+ for(i=1;i<=n;i++){var y=i*10,px=rx(y);cum[i]=cum[i-1]+Math.hypot(px-rx(y-10),10);pd+=" L"+px.toFixed(1)+","+y}
+ CPL=D.map(function(x,j){return cum[(Y0+j*SP)/10]});TOT=cum[n];
+ var h='<svg class="rd" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path id="rp" d="'+pd+'" fill="none" stroke="#2b2b2b" stroke-width="46" stroke-linejoin="round"/><path id="dl" d="'+pd+'" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 12"/></svg>';
+ D.forEach(function(x,i){var nn=x[0],dn=U.indexOf(nn)>=0,s=nn<d?"lock":dn?"done":nn===d?"today":"miss",yy=Y0+i*SP,L=i%2===0,cx=rx(yy),px=L?cx-44-dw:cx+44;
+  h+='<button class="pp dd '+s+(keep?" in":"")+'" style="--r:'+(((i*37)%7-3)*1.2)+'deg;--fx:'+(L?"-50px":"50px")+';left:'+Math.max(6,Math.min(W-dw-6,px))+'px;top:'+(yy-60)+'px;width:'+dw+'px" data-i="'+i+'"><i class="stk"></i>'+(s==="today"?'<i class="flag"></i>':"")+'<b>'+nn+'</b><small>'+(s==="lock"?"opens in "+(d-nn)+"d":s==="today"?"car is here":s==="miss"?"enter code":"unlocked")+'</small></button>'});
+ h+='<div class="fin pp" style="top:'+(Ye+30)+'px"><b>Birthday!</b><small>the road ends here</small></div><svg class="car" id="car" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 28V20l10-3 10-10h26l12 10h14v11z" fill="#dc2626" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 10h20l8 9H20z" fill="#facc15" stroke="#111" stroke-width="2"/><circle cx="22" cy="30" r="6.5" fill="#111"/><circle cx="62" cy="30" r="6.5" fill="#111"/></svg>';
+ G.g.innerHTML=h;
+ $("stt").textContent=d>12?"The road starts in "+(d-12)+" days":d>0?"The car is at checkpoint "+d+". Enter today’s code.":"Today. It’s time.";
+ $("dv").textContent=d;
+ G.g.querySelectorAll(".dd").forEach(function(b){io.observe(b)});
+ if(seen)drive();else put(cy)};
+cy=0;doors();sc();
+</script>
+</body>
+</html>

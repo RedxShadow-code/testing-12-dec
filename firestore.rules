@@ -1,0 +1,890 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Hardened global primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedHostEmail() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email in ['scquanta@gmail.com', 'lofiboy468@gmail.com', 'fsktehrsulyudul@gmail.com'];
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email in ['scquanta@gmail.com', 'lofiboy468@gmail.com', 'fsktehrsulyudul@gmail.com'] ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNullableString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidPublicSiteConfig(data) {
+      return data.keys().hasAll([
+          'day12Mode',
+          'customInkColor',
+          'nebulaColor',
+          'midnightWishEnabled',
+          'guestbookLocked',
+          'journalLocked',
+          'resetVersion',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'birthdayDate',
+          'countdownMode',
+          'day12Mode',
+          'day12Public',
+          'finalVaultPublic',
+          'customInkColor',
+          'nebulaColor',
+          'deskBackground',
+          'openingPhotoUrl',
+          'midnightWishEnabled',
+          'guestbookLocked',
+          'journalLocked',
+          'mainFilmUnlocked',
+          'resetVersion',
+          'cardResetVersions',
+          'updatedAt'
+        ]) &&
+        data.day12Mode is string &&
+        data.day12Mode.size() <= 16 &&
+        data.day12Mode in ['public', 'code', 'unset'] &&
+        (!('countdownMode' in data) || data.countdownMode == null || (data.countdownMode is string && data.countdownMode.size() <= 16 && data.countdownMode in ['12-hour', '12-day'])) &&
+        data.customInkColor is string &&
+        data.customInkColor.size() <= 16 &&
+        data.customInkColor.matches('^#[0-9a-fA-F]{6}$') &&
+        data.nebulaColor is string &&
+        data.nebulaColor.size() <= 16 &&
+        data.nebulaColor.matches('^#[0-9a-fA-F]{6}$') &&
+        data.midnightWishEnabled is bool &&
+        data.guestbookLocked is bool &&
+        data.journalLocked is bool &&
+        (!('mainFilmUnlocked' in data) || data.mainFilmUnlocked is bool) &&
+        data.resetVersion is number &&
+        data.resetVersion >= 1 &&
+        data.updatedAt is timestamp &&
+        isOptionalNullableString(data, 'birthdayDate', 32) &&
+        isOptionalNullableString(data, 'openingPhotoUrl', 450000) &&
+        (!('day12Public' in data) || data.day12Public == null || data.day12Public is map) &&
+        (!('finalVaultPublic' in data) || data.finalVaultPublic == null || data.finalVaultPublic is map) &&
+        (!('deskBackground' in data) || data.deskBackground == null || data.deskBackground is map) &&
+        (!('cardResetVersions' in data) || data.cardResetVersions == null || data.cardResetVersions is map);
+    }
+
+    function isValidEncryptedCheckpoint(data) {
+      return data.keys().hasAll(['day', 'salt', 'iv', 'ct', 'isPublic', 'updatedAt']) &&
+        data.keys().hasOnly(['day', 'salt', 'iv', 'ct', 'isPublic', 'updatedAt']) &&
+        data.day is int &&
+        data.day >= 1 &&
+        data.day <= 12 &&
+        data.salt is string &&
+        data.salt.size() >= 1 &&
+        data.salt.size() <= 256 &&
+        data.salt.matches('^[A-Za-z0-9+/=]+$') &&
+        data.iv is string &&
+        data.iv.size() >= 1 &&
+        data.iv.size() <= 256 &&
+        data.iv.matches('^[A-Za-z0-9+/=]+$') &&
+        data.ct is string &&
+        data.ct.size() >= 1 &&
+        data.ct.size() <= 750000 &&
+        data.ct.matches('^[A-Za-z0-9+/=]+$') &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicUnlock(data) {
+      return data.keys().hasAll(['day', 'type', 'label', 'title', 'caption', 'isPublic', 'unlockedAt']) &&
+        data.keys().hasOnly([
+          'day',
+          'type',
+          'label',
+          'title',
+          'caption',
+          'mediaUrl',
+          'envelopePrompt',
+          'letterSalutation',
+          'letterBody',
+          'letterSignoff',
+          'letterPaperTint',
+          'quizQuestion',
+          'quizOptions',
+          'quizCorrectIndex',
+          'quizHint',
+          'quizSuccessNote',
+          'videoAspect',
+          'reelFilter',
+          'requireMiniGame',
+          'miniGamePromptOverride',
+          'stampLabel',
+          'clueFragment',
+          'isPublic',
+          'unlockedAt'
+        ]) &&
+        data.day is int &&
+        data.day >= 1 &&
+        data.day <= 12 &&
+        data.type is string &&
+        data.type.size() <= 24 &&
+        data.type in ['photo', 'line', 'voice', 'trailer', 'reel', 'letter', 'quiz'] &&
+        data.label is string &&
+        data.label.size() <= 40 &&
+        data.title is string &&
+        data.title.size() <= 160 &&
+        data.caption is string &&
+        data.caption.size() <= 1000 &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.unlockedAt is timestamp &&
+        isOptionalString(data, 'mediaUrl', 450000) &&
+        isOptionalString(data, 'envelopePrompt', 160) &&
+        isOptionalString(data, 'letterSalutation', 120) &&
+        isOptionalString(data, 'letterBody', 6500) &&
+        isOptionalString(data, 'letterSignoff', 120) &&
+        isOptionalString(data, 'letterPaperTint', 24) &&
+        isOptionalString(data, 'quizQuestion', 300) &&
+        isOptionalString(data, 'quizHint', 240) &&
+        isOptionalString(data, 'quizSuccessNote', 700) &&
+        isOptionalString(data, 'videoAspect', 16) &&
+        isOptionalString(data, 'reelFilter', 24) &&
+        isOptionalString(data, 'miniGamePromptOverride', 200) &&
+        isOptionalString(data, 'stampLabel', 60) &&
+        isOptionalString(data, 'clueFragment', 200) &&
+        (!('requireMiniGame' in data) || data.requireMiniGame is bool) &&
+        (!('quizCorrectIndex' in data) || (data.quizCorrectIndex is int && data.quizCorrectIndex >= 0 && data.quizCorrectIndex <= 3)) &&
+        (!('quizOptions' in data) || (data.quizOptions is list && data.quizOptions.size() <= 4 && (data.quizOptions.size() == 0 || data.quizOptions[0] is string)));
+    }
+
+    function isNullOrTimestamp(val) {
+      return val == null || val is timestamp;
+    }
+
+    function isValidCheckpointActivity(data) {
+      return data.keys().hasAll([
+          'day',
+          'cardTitle',
+          'cardType',
+          'unlockedByCode',
+          'unlockMethod',
+          'unlockedAt',
+          'sealBroken',
+          'sealBrokenAt',
+          'seenByVisitor',
+          'firstSeenAt',
+          'lastSeenAt',
+          'viewCount',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'day',
+          'cardTitle',
+          'cardType',
+          'unlockedByCode',
+          'unlockMethod',
+          'unlockedAt',
+          'sealBroken',
+          'sealBrokenAt',
+          'seenByVisitor',
+          'firstSeenAt',
+          'lastSeenAt',
+          'viewCount',
+          'updatedAt'
+        ]) &&
+        data.day is int &&
+        data.day >= 1 &&
+        data.day <= 12 &&
+        data.cardTitle is string &&
+        data.cardTitle.size() <= 160 &&
+        data.cardType is string &&
+        data.cardType.size() <= 24 &&
+        data.unlockedByCode is bool &&
+        data.unlockMethod is string &&
+        data.unlockMethod.size() <= 16 &&
+        data.unlockMethod in ['code', 'public', 'none'] &&
+        isNullOrTimestamp(data.unlockedAt) &&
+        data.sealBroken is bool &&
+        isNullOrTimestamp(data.sealBrokenAt) &&
+        data.seenByVisitor is bool &&
+        isNullOrTimestamp(data.firstSeenAt) &&
+        isNullOrTimestamp(data.lastSeenAt) &&
+        data.viewCount is int &&
+        data.viewCount >= 0 &&
+        data.viewCount <= 10000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGuestbookActivity(data) {
+      return data.keys().hasAll([
+          'noteId',
+          'author',
+          'seenByVisitor',
+          'firstSeenAt',
+          'lastSeenAt',
+          'viewCount',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'noteId',
+          'author',
+          'seenByVisitor',
+          'firstSeenAt',
+          'lastSeenAt',
+          'viewCount',
+          'updatedAt'
+        ]) &&
+        data.noteId is string &&
+        data.noteId.size() >= 4 &&
+        data.noteId.size() <= 80 &&
+        data.noteId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.author is string &&
+        data.author.size() <= 80 &&
+        data.seenByVisitor is bool &&
+        data.firstSeenAt is timestamp &&
+        data.lastSeenAt is timestamp &&
+        data.viewCount is int &&
+        data.viewCount >= 1 &&
+        data.viewCount <= 10000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidHostDraft(data) {
+      return data.keys().hasAll(['draftKind', 'day', 'ownerEmail', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'draftKind',
+          'day',
+          'ownerEmail',
+          'type',
+          'mode',
+          'title',
+          'caption',
+          'mediaUrl',
+          'envelopePrompt',
+          'letterSalutation',
+          'letterBody',
+          'letterSignoff',
+          'letterPaperTint',
+          'quizQuestion',
+          'quizOptions',
+          'quizCorrectIndex',
+          'quizHint',
+          'quizSuccessNote',
+          'videoAspect',
+          'reelFilter',
+          'requireMiniGame',
+          'miniGamePromptOverride',
+          'stampLabel',
+          'clueFragment',
+          'unlockCode',
+          'vaultConfig',
+          'updatedAt'
+        ]) &&
+        data.draftKind is string &&
+        data.draftKind.size() <= 24 &&
+        data.draftKind in ['checkpoint', 'day12', 'final_vault'] &&
+        data.day is int &&
+        data.day >= 0 &&
+        data.day <= 12 &&
+        data.ownerEmail is string &&
+        data.ownerEmail.size() >= 3 &&
+        data.ownerEmail.size() <= 160 &&
+        data.ownerEmail == request.auth.token.email &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'type', 24) &&
+        isOptionalString(data, 'mode', 16) &&
+        isOptionalString(data, 'title', 160) &&
+        isOptionalString(data, 'caption', 1000) &&
+        isOptionalString(data, 'mediaUrl', 450000) &&
+        isOptionalString(data, 'envelopePrompt', 160) &&
+        isOptionalString(data, 'letterSalutation', 120) &&
+        isOptionalString(data, 'letterBody', 6500) &&
+        isOptionalString(data, 'letterSignoff', 120) &&
+        isOptionalString(data, 'letterPaperTint', 24) &&
+        isOptionalString(data, 'quizQuestion', 300) &&
+        isOptionalString(data, 'quizHint', 240) &&
+        isOptionalString(data, 'quizSuccessNote', 700) &&
+        isOptionalString(data, 'videoAspect', 16) &&
+        isOptionalString(data, 'reelFilter', 24) &&
+        isOptionalString(data, 'miniGamePromptOverride', 200) &&
+        isOptionalString(data, 'stampLabel', 60) &&
+        isOptionalString(data, 'clueFragment', 200) &&
+        isOptionalString(data, 'unlockCode', 128) &&
+        (!('requireMiniGame' in data) || data.requireMiniGame is bool) &&
+        (!('quizCorrectIndex' in data) || (data.quizCorrectIndex is int && data.quizCorrectIndex >= 0 && data.quizCorrectIndex <= 3)) &&
+        (!('quizOptions' in data) || (data.quizOptions is list && data.quizOptions.size() <= 4 && (data.quizOptions.size() == 0 || data.quizOptions[0] is string))) &&
+        (!('vaultConfig' in data) || data.vaultConfig is map);
+    }
+
+    function isValidSticker(data) {
+      return data.keys().hasAll(['id', 'label', 'dataUrl', 'style', 'isPublic', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'label', 'dataUrl', 'style', 'isPublic', 'createdAt']) &&
+        data.id is string &&
+        data.id.size() >= 4 &&
+        data.id.size() <= 80 &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.label is string &&
+        data.label.size() >= 1 &&
+        data.label.size() <= 40 &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 24 &&
+        data.dataUrl.size() <= 680000 &&
+        data.style is string &&
+        data.style.size() <= 16 &&
+        data.style in ['diecut', 'raw', 'circle'] &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidMailboxMessage(data) {
+      return data.keys().hasAll(['id', 'sender', 'title', 'body', 'revealed', 'draftOwnerEmail', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'sender', 'title', 'body', 'revealed', 'draftOwnerEmail', 'createdAt', 'updatedAt']) &&
+        data.id is string &&
+        data.id.size() >= 4 &&
+        data.id.size() <= 80 &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.sender is string &&
+        data.sender.size() >= 1 &&
+        data.sender.size() <= 80 &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 120 &&
+        data.body is string &&
+        data.body.size() >= 1 &&
+        data.body.size() <= 4000 &&
+        data.revealed is bool &&
+        data.draftOwnerEmail is string &&
+        data.draftOwnerEmail.size() <= 160 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGuestbookNote(data) {
+      return data.keys().hasAll(['id', 'author', 'note', 'signatureDataUrl', 'inkColor', 'publicVisible', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'author', 'note', 'signatureDataUrl', 'inkColor', 'publicVisible', 'createdAt', 'seenByHost', 'hostSeenAt']) &&
+        data.id is string &&
+        data.id.size() >= 4 &&
+        data.id.size() <= 80 &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.author is string &&
+        data.author.size() >= 1 &&
+        data.author.size() <= 60 &&
+        data.note is string &&
+        data.note.size() <= 800 &&
+        data.signatureDataUrl is string &&
+        data.signatureDataUrl.size() <= 200000 &&
+        data.inkColor is string &&
+        data.inkColor.size() <= 16 &&
+        data.inkColor.matches('^#[0-9a-fA-F]{6}$') &&
+        data.publicVisible is bool &&
+        (!('seenByHost' in data) || data.seenByHost is bool) &&
+        (!('hostSeenAt' in data) || isNullOrTimestamp(data.hostSeenAt)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        data.role is string &&
+        data.role.size() <= 16 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInsideMedia(data) {
+      return data.keys().hasAll(['slotId', 'category', 'kind', 'mediaUrl', 'isPublic', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'slotId',
+          'category',
+          'kind',
+          'mediaUrl',
+          'tag',
+          'title',
+          'caption',
+          'extra',
+          'isPublic',
+          'updatedAt'
+        ]) &&
+        data.slotId is string &&
+        data.slotId.size() >= 2 &&
+        data.slotId.size() <= 80 &&
+        data.slotId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.category is string &&
+        data.category.size() <= 24 &&
+        data.category in [
+          'hero_clips',
+          'photo_table',
+          'timeline',
+          'carousel',
+          'magazine',
+          'chambers',
+          'foodie',
+          'cafe_menu',
+          'qa_notes',
+          'legal_fir'
+        ] &&
+        data.kind is string &&
+        data.kind.size() <= 16 &&
+        data.kind in ['photo', 'video', 'text'] &&
+        data.mediaUrl is string &&
+        data.mediaUrl.size() <= 450000 &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'tag', 120) &&
+        isOptionalString(data, 'title', 180) &&
+        isOptionalString(data, 'caption', 2000) &&
+        isOptionalString(data, 'extra', 3000);
+    }
+
+    function isValidMediaLibraryAsset(data) {
+      return data.keys().hasAll([
+          'id',
+          'kind',
+          'mediaUrl',
+          'title',
+          'usageTags',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'kind',
+          'mediaUrl',
+          'title',
+          'usageTags',
+          'customTag',
+          'notes',
+          'mimeType',
+          'sizeBytes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id.size() >= 2 &&
+        data.id.size() <= 80 &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.kind is string &&
+        data.kind.size() <= 16 &&
+        data.kind in ['photo', 'video'] &&
+        data.mediaUrl is string &&
+        data.mediaUrl.size() >= 1 &&
+        data.mediaUrl.size() <= 450000 &&
+        data.title is string &&
+        data.title.size() <= 180 &&
+        data.usageTags is list &&
+        data.usageTags.size() <= 8 &&
+        (data.usageTags.size() == 0 || (data.usageTags[0] is string && data.usageTags[0].size() <= 40)) &&
+        (data.usageTags.size() < 2 || (data.usageTags[1] is string && data.usageTags[1].size() <= 40)) &&
+        (data.usageTags.size() < 3 || (data.usageTags[2] is string && data.usageTags[2].size() <= 40)) &&
+        isOptionalString(data, 'customTag', 60) &&
+        isOptionalString(data, 'notes', 500) &&
+        isOptionalString(data, 'mimeType', 64) &&
+        (!('sizeBytes' in data) || (data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 50000000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Connection validation document
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+    }
+
+    // Shared public site configuration (readable by visitors, writable only by verified Admin)
+    match /public_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'site';
+      allow create: if isAdmin() &&
+        isValidId(configId) &&
+        configId == 'site' &&
+        isValidPublicSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(configId) &&
+        configId == 'site' &&
+        isValidPublicSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'birthdayDate',
+          'countdownMode',
+          'day12Mode',
+          'day12Public',
+          'finalVaultPublic',
+          'customInkColor',
+          'nebulaColor',
+          'deskBackground',
+          'openingPhotoUrl',
+          'midnightWishEnabled',
+          'guestbookLocked',
+          'journalLocked',
+          'mainFilmUnlocked',
+          'resetVersion',
+          'cardResetVersions',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // AES-GCM encrypted checkpoints (public ciphertext, admin-only writes)
+    match /checkpoints/{dayId} {
+      allow get: if isValidId(dayId);
+      allow list: if existing().isPublic == true;
+      allow create: if isAdmin() &&
+        isValidId(dayId) &&
+        isValidEncryptedCheckpoint(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(dayId) &&
+        isValidEncryptedCheckpoint(incoming()) &&
+        incoming().day == existing().day &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['salt', 'iv', 'ct', 'isPublic', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(dayId);
+    }
+
+    // Globally shared unlocked cards once the recipient solves the checkpoint code
+    match /public_unlocks/{dayId} {
+      allow get: if isValidId(dayId);
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(dayId) &&
+        dayId.matches('^day-([1-9]|1[0-2])$') &&
+        isValidPublicUnlock(incoming()) &&
+        ('day-' + string(incoming().day)) == dayId &&
+        incoming().unlockedAt == request.time &&
+        (
+          isAdmin() ||
+          exists(/databases/$(database)/documents/checkpoints/$(dayId))
+        );
+      allow update: if isAdmin() &&
+        isValidId(dayId) &&
+        isValidPublicUnlock(incoming()) &&
+        incoming().day == existing().day &&
+        incoming().unlockedAt == request.time;
+      allow delete: if isAdmin() && isValidId(dayId);
+    }
+
+    // Host-readable visitor activity telemetry (tracks code unlocks, wax-seal opens, and card views)
+    match /checkpoint_activity/{dayId} {
+      allow get: if isAdmin() && isValidId(dayId);
+      allow list: if isVerifiedHostEmail();
+      allow create: if isValidId(dayId) &&
+        dayId.matches('^day-([1-9]|1[0-2])$') &&
+        isValidCheckpointActivity(incoming()) &&
+        ('day-' + string(incoming().day)) == dayId &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            (incoming().unlockedAt == null || incoming().unlockedAt == request.time) &&
+            (incoming().sealBrokenAt == null || incoming().sealBrokenAt == request.time) &&
+            (incoming().firstSeenAt == null || incoming().firstSeenAt == request.time) &&
+            (incoming().lastSeenAt == null || incoming().lastSeenAt == request.time) &&
+            incoming().viewCount <= 1
+          )
+        );
+      allow update: if isValidId(dayId) &&
+        dayId.matches('^day-([1-9]|1[0-2])$') &&
+        isValidCheckpointActivity(incoming()) &&
+        incoming().day == existing().day &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'cardTitle',
+              'cardType',
+              'unlockedByCode',
+              'unlockMethod',
+              'unlockedAt',
+              'sealBroken',
+              'sealBrokenAt',
+              'seenByVisitor',
+              'firstSeenAt',
+              'lastSeenAt',
+              'viewCount',
+              'updatedAt'
+            ]) &&
+            (!existing().unlockedByCode || incoming().unlockedByCode == true) &&
+            (!existing().sealBroken || incoming().sealBroken == true) &&
+            (!existing().seenByVisitor || incoming().seenByVisitor == true) &&
+            (existing().unlockMethod != 'code' || incoming().unlockMethod == 'code') &&
+            (
+              (existing().unlockedAt != null && incoming().unlockedAt == existing().unlockedAt) ||
+              (existing().unlockedAt == null && (incoming().unlockedAt == null || incoming().unlockedAt == request.time))
+            ) &&
+            (
+              (existing().sealBrokenAt != null && incoming().sealBrokenAt == existing().sealBrokenAt) ||
+              (existing().sealBrokenAt == null && (incoming().sealBrokenAt == null || incoming().sealBrokenAt == request.time))
+            ) &&
+            (
+              (existing().firstSeenAt != null && incoming().firstSeenAt == existing().firstSeenAt) ||
+              (existing().firstSeenAt == null && (incoming().firstSeenAt == null || incoming().firstSeenAt == request.time))
+            ) &&
+            (incoming().lastSeenAt == existing().lastSeenAt || incoming().lastSeenAt == request.time) &&
+            incoming().viewCount >= existing().viewCount &&
+            incoming().viewCount <= existing().viewCount + 1
+          )
+        );
+      allow delete: if isAdmin() && isValidId(dayId);
+    }
+
+    // Host-readable guestbook read receipts (records when visitor opens/clicks individual notes)
+    match /guestbook_activity/{noteId} {
+      allow get: if isAdmin() && isValidId(noteId);
+      allow list: if isVerifiedHostEmail();
+      allow create: if isValidId(noteId) &&
+        isValidGuestbookActivity(incoming()) &&
+        incoming().noteId == noteId &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().seenByVisitor == true &&
+            incoming().firstSeenAt == request.time &&
+            incoming().lastSeenAt == request.time &&
+            incoming().viewCount == 1 &&
+            exists(/databases/$(database)/documents/guestbook_notes/$(noteId))
+          )
+        );
+      allow update: if isValidId(noteId) &&
+        isValidGuestbookActivity(incoming()) &&
+        incoming().noteId == existing().noteId &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'author',
+              'seenByVisitor',
+              'lastSeenAt',
+              'viewCount',
+              'updatedAt'
+            ]) &&
+            incoming().seenByVisitor == true &&
+            incoming().firstSeenAt == existing().firstSeenAt &&
+            incoming().lastSeenAt == request.time &&
+            incoming().viewCount >= existing().viewCount &&
+            incoming().viewCount <= existing().viewCount + 1
+          )
+        );
+      allow delete: if isAdmin() && isValidId(noteId);
+    }
+
+    // Strictly Host-Admin-only drafts (remembers Day 1-12 authored surprises, Day 12 showcase & Day 0 Vault)
+    match /host_drafts/{draftId} {
+      allow get: if isAdmin() && isValidId(draftId);
+      allow list: if isVerifiedHostEmail() && existing().ownerEmail == request.auth.token.email;
+      allow create: if isAdmin() &&
+        isValidId(draftId) &&
+        isValidHostDraft(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(draftId) &&
+        isValidHostDraft(incoming()) &&
+        incoming().draftKind == existing().draftKind &&
+        incoming().day == existing().day &&
+        incoming().ownerEmail == existing().ownerEmail &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'type',
+          'mode',
+          'title',
+          'caption',
+          'mediaUrl',
+          'envelopePrompt',
+          'letterSalutation',
+          'letterBody',
+          'letterSignoff',
+          'letterPaperTint',
+          'quizQuestion',
+          'quizOptions',
+          'quizCorrectIndex',
+          'quizHint',
+          'quizSuccessNote',
+          'videoAspect',
+          'reelFilter',
+          'requireMiniGame',
+          'miniGamePromptOverride',
+          'stampLabel',
+          'clueFragment',
+          'unlockCode',
+          'vaultConfig',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(draftId);
+    }
+
+    // Custom PNG stickers
+    match /stickers/{stickerId} {
+      allow get: if isValidId(stickerId);
+      allow list: if existing().isPublic == true;
+      allow create: if isAdmin() &&
+        isValidId(stickerId) &&
+        isValidSticker(incoming()) &&
+        incoming().id == stickerId &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(stickerId) &&
+        isValidSticker(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['label', 'dataUrl', 'style', 'isPublic']);
+      allow delete: if isAdmin() && isValidId(stickerId);
+    }
+
+    // Vintage Mailbox letters (visitors only see revealed == true)
+    match /mailbox_messages/{msgId} {
+      allow get: if isValidId(msgId) && (existing().revealed == true || isAdmin());
+      allow list: if existing().revealed == true || (isVerifiedHostEmail() && existing().draftOwnerEmail == request.auth.token.email);
+      allow create: if isAdmin() &&
+        isValidId(msgId) &&
+        isValidMailboxMessage(incoming()) &&
+        incoming().id == msgId &&
+        incoming().draftOwnerEmail == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(msgId) &&
+        isValidMailboxMessage(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().draftOwnerEmail == existing().draftOwnerEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['sender', 'title', 'body', 'revealed', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(msgId);
+    }
+
+    // Visitor Guestbook cards (public write only when site.guestbookLocked == false)
+    match /guestbook_notes/{noteId} {
+      allow get: if isValidId(noteId) && (existing().publicVisible == true || isAdmin());
+      allow list: if existing().publicVisible == true || isVerifiedHostEmail();
+      allow create: if isValidId(noteId) &&
+        isValidGuestbookNote(incoming()) &&
+        incoming().id == noteId &&
+        incoming().createdAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().publicVisible == true &&
+            (!('seenByHost' in incoming()) || incoming().seenByHost == false) &&
+            (!('hostSeenAt' in incoming()) || incoming().hostSeenAt == null) &&
+            get(/databases/$(database)/documents/public_config/site).data.guestbookLocked == false
+          )
+        );
+      allow update: if isAdmin() &&
+        isValidId(noteId) &&
+        isValidGuestbookNote(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['publicVisible', 'seenByHost', 'hostSeenAt']) &&
+        (
+          !('hostSeenAt' in incoming()) ||
+          incoming().hostSeenAt == null ||
+          incoming().hostSeenAt == request.time ||
+          (('hostSeenAt' in existing()) && incoming().hostSeenAt == existing().hostSeenAt)
+        );
+      allow delete: if isAdmin() && isValidId(noteId);
+    }
+
+    // Explicit Admin UID records
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin() &&
+        isValidId(uid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(uid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // Main Inside photos, video clips, and editorial captions (public read, admin-only write)
+    match /inside_media/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if existing().isPublic == true;
+      allow create: if isAdmin() &&
+        isValidId(slotId) &&
+        isValidInsideMedia(incoming()) &&
+        incoming().slotId == slotId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(slotId) &&
+        isValidInsideMedia(incoming()) &&
+        incoming().slotId == existing().slotId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'category',
+          'kind',
+          'mediaUrl',
+          'tag',
+          'title',
+          'caption',
+          'extra',
+          'isPublic',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(slotId);
+    }
+
+    // Host Global Media Library (admin-only catalog with batch usage tags)
+    match /media_library/{assetId} {
+      allow get: if isAdmin() && isValidId(assetId);
+      allow list: if isVerifiedHostEmail();
+      allow create: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaLibraryAsset(incoming()) &&
+        incoming().id == assetId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaLibraryAsset(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'usageTags',
+          'customTag',
+          'notes',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(assetId);
+    }
+  }
+}

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Table for You: the film</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Inter+Tight:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#e4e2dd;--paper:#fffefa;--red:#dc2626;--yel:#facc15;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#1c1b19}}
+:root[data-theme="dark"]{--desk:#1c1b19}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:#0a0a0a;font:500 1rem "Inter Tight",sans-serif;color:#111;overflow-x:hidden}
+.c{min-height:100svh;padding:4rem 1.25rem;display:grid;place-items:center;align-content:center;gap:1.4rem;text-align:center;position:relative;overflow:hidden}
+.hw{font-family:Caveat,cursive;font-weight:700;margin:0}
+h2.hw{font-size:clamp(2.6rem,10vw,4rem);line-height:1}
+small{font:400 .72rem "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase}
+p{margin:0}
+.pp{position:relative;background:var(--paper);box-shadow:3px 4px 0 rgba(0,0,0,.3);color:#111}
+.rv{opacity:0;transform:translateY(24px)}
+.go .rv{opacity:1;transform:none;transition:opacity .6s steps(6),transform .6s steps(6);transition-delay:var(--d,0s)}
+.tp{position:absolute;width:70px;height:22px;background:rgba(250,204,21,.8);top:-10px;left:50%;margin-left:-35px;transform:rotate(-3deg)}
+.cur{position:fixed;inset:0;z-index:40;pointer-events:none;display:flex}
+.cur i{flex:1;background:repeating-linear-gradient(90deg,#b91c1c 0 26px,#991b1b 26px 52px);animation:cl 1.6s .7s steps(10) forwards}
+.cur i:last-child{animation-name:cr0}
+@keyframes cl{to{transform:translateX(-101%)}}@keyframes cr0{to{transform:translateX(101%)}}
+/* 1 */
+.c1{background:#7f1d1d;color:#fff}
+.c1 h1{margin:0;font:700 clamp(3.4rem,15vw,8rem)/.9 Caveat,cursive}
+.c1 h1 span{background:var(--yel);color:#111;padding:0 .12em}
+.pol{width:min(250px,64vw);padding:.7rem .7rem 0;transform:rotate(3deg)}
+.pol svg{display:block;width:100%}
+.pol p{padding:.3rem 0 .6rem;font:700 1.5rem Caveat,cursive}
+.cue{animation:bb 1.2s steps(2) infinite;font:700 1.6rem Caveat,cursive}
+@keyframes bb{50%{transform:translateY(8px)}}
+/* 2 */
+.c2{background:var(--desk)}
+.w2{display:flex;flex-wrap:wrap;gap:2rem;justify-content:center;align-items:center}
+.rc{width:270px;padding:1.2rem 1.2rem 1.6rem;font:400 .9rem/1.6 "Courier Prime",monospace;text-align:left;transform:rotate(-2deg);border-bottom:3px dashed #999}
+.tr{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px dashed #111;padding:.55rem .2rem;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.tr.on{background:var(--yel)}
+.eq{display:none;gap:2px;align-items:flex-end;height:14px}.on .eq{display:inline-flex}
+.eq i{width:3px;height:4px;background:var(--red);animation:eq .6s steps(3) infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{50%{height:14px}}
+.clip{width:230px;padding:.7rem;transform:rotate(2deg)}
+.clip div{aspect-ratio:4/5;background:#111;color:#fff;display:grid;place-items:center;font-size:2.6rem}
+.clip p{font:700 1.4rem Caveat,cursive;padding-top:.3rem}
+/* 3 */
+.c3{background:#d6d3cb}
+.tbl{position:relative;width:min(680px,100%);height:470px;overflow:hidden}
+.cloth{position:absolute;inset:0;z-index:30;background:conic-gradient(#dc2626 25%,#fff 0 50%,#dc2626 0 75%,#fff 0) 0 0/48px 48px;transition:transform 1.5s steps(12)}
+.go .cloth{transform:translateY(-105%)}
+.dr{position:absolute;width:150px;padding:.6rem .6rem 0;transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--r));touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;text-align:center}
+.dr div{aspect-ratio:1;background:#cfcbc2;display:grid;place-items:center;font:400 .7rem "Courier Prime",monospace;color:#666}
+.dr p{font:700 1.3rem Caveat,cursive;padding:.2rem 0 .4rem}
+/* 4 */
+.c4{background:var(--yel)}
+.chat{display:flex;flex-direction:column;gap:.9rem;width:min(430px,100%)}
+.bb2{max-width:80%;padding:.7rem 1rem;font:700 1.4rem/1.1 Caveat,cursive;opacity:0;text-align:left}
+.bb2.q{align-self:flex-start}.bb2.a{align-self:flex-end;background:#111;color:#fff}
+.go .bb2{animation:pop .5s steps(5) forwards;animation-delay:calc(var(--i)*.8s + .3s)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* 5 */
+.c5{background:var(--red);color:#fff}
+.iw{position:relative;width:150px;height:130px}
+.iw button{border:0;background:none;padding:0;cursor:pointer;width:100%}
+.iw button.sh{animation:sh .35s steps(4)}
+@keyframes sh{25%{transform:rotate(-10deg)}75%{transform:rotate(8deg)}}
+.fd{position:absolute;left:78%;top:48%;font-size:2rem;animation:fd 1.3s steps(12) forwards;pointer-events:none}
+@keyframes fd{from{opacity:1;transform:translate(0,0) scale(.4)}to{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.4)}}
+/* 6 */
+.c6{background:linear-gradient(#0a0a0a 55%,#3a0d0d);color:#fff}
+.rdw{position:relative;width:calc(100% + 2.5rem);height:90px;background:#1c1c1c;margin:0 -1.25rem;overflow:hidden}
+.rdw:before{content:"";position:absolute;left:0;right:0;top:44px;height:4px;background:repeating-linear-gradient(90deg,var(--yel) 0 30px,transparent 30px 60px);animation:ln 1s linear infinite}
+@keyframes ln{to{background-position:-60px 0}}
+.rdw svg{position:absolute;top:22px;width:80px;left:-90px;animation:dv 8s linear infinite}
+@keyframes dv{to{left:calc(100% + 10px)}}
+/* 7 */
+.c7{background:#2a0d0d;color:#fff;transition:background 1s steps(8)}
+.c7.dim{background:#0a0a0a}
+.cake{width:min(240px,64vw)}
+.fl{animation:fk .5s steps(2) infinite;transform-origin:center}
+@keyframes fk{50%{transform:scaleY(.8)}}
+.cake.off .fl{display:none}
+.yb{background:var(--yel);color:#111;border:0;padding:.7rem 1.4rem;font:800 1rem "Inter Tight",sans-serif;cursor:pointer}
+.msg{padding:1.6rem 1.4rem;max-width:26rem;transform:rotate(-1deg)}
+.msg .hw{font-size:2.4rem;line-height:1}.msg p+p{margin-top:.5rem}
+.msg .t{font:700 1.5rem/1.1 Caveat,cursive}
+/* 8 */
+.c8{background:#000;color:#fff}
+.cr{height:62vh;width:min(480px,100%);overflow:hidden;position:relative}
+.cri{position:absolute;left:0;right:0;top:100%;font:400 .95rem/1.5 "Courier Prime",monospace;text-transform:uppercase;letter-spacing:.12em;animation:cr 18s linear forwards;animation-play-state:paused}
+.go .cri{animation-play-state:running}
+.cri b{display:block;font:700 2.2rem/1.1 Caveat,cursive;text-transform:none;letter-spacing:0;margin:.2rem 0 1.6rem;color:var(--yel)}
+@keyframes cr{to{transform:translateY(calc(-100% - 62vh))}}
+.ps{padding:1.4rem 1.6rem;background:var(--yel);transform:rotate(-3deg);font:700 1.7rem/1.1 Caveat,cursive;max-width:22rem}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.rv,.bb2{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="cur" id="cur" aria-hidden="true"><i></i><i></i></div>
+
+<section class="c c1 go" id="s1">
+  <small class="rv">Table for You presents</small>
+  <h1 class="rv" style="--d:.2s">Happy birthday,<br><span id="n1"></span></h1>
+  <div class="pp pol rv" style="--d:.4s"><i class="tp"></i><svg viewBox="0 0 100 100" id="sf"></svg><p>you, finally</p></div>
+  <p class="cue">scroll</p>
+</section>
+
+<section class="c c2" id="s2">
+  <h2 class="hw rv">The café</h2>
+  <div class="w2">
+    <div class="pp rc rv" style="--d:.2s"><b>TABLE FOR YOU</b><small style="display:block;margin:.2rem 0 .4rem">Tap a track</small>
+      <button class="tr"><span>Cappuccino Mornings</span><span class="eq"><i></i><i></i><i></i></span></button>
+      <button class="tr"><span>Sunflower Season</span><span class="eq"><i></i><i></i><i></i></span></button>
+      <button class="tr"><span>Red Rose, Slow Song</span><span class="eq"><i></i><i></i><i></i></span></button></div>
+    <div class="pp clip rv" style="--d:.4s"><i class="tp"></i><div>▶</div><p>her kitchen, her voice</p></div>
+  </div>
+</section>
+
+<section class="c c3" id="s3">
+  <h2 class="hw rv">The photo table</h2>
+  <div class="tbl" id="tbl"><i class="cloth"></i></div>
+  <small>Drag them anywhere</small>
+</section>
+
+<section class="c c4" id="s4">
+  <h2 class="hw rv">Ask her</h2>
+  <div class="chat" id="chat"></div>
+</section>
+
+<section class="c c5" id="s5">
+  <h2 class="hw rv">The kitchen</h2>
+  <div class="iw rv"><button id="inh" aria-label="Press the inhaler"><svg viewBox="0 0 120 110"><rect x="30" y="2" width="46" height="10" fill="#111"/><rect x="36" y="8" width="34" height="62" fill="#facc15" stroke="#111" stroke-width="4"/><rect x="36" y="30" width="34" height="12" fill="#dc2626"/><rect x="36" y="56" width="70" height="30" fill="#fff" stroke="#111" stroke-width="4"/><rect x="100" y="62" width="16" height="18" fill="#111"/></svg></button></div>
+  <p class="hw rv" style="font-size:1.8rem">Press it. Go on.</p>
+</section>
+
+<section class="c c6" id="s6">
+  <div class="rdw"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 28V20l10-3 10-10h26l12 10h14v11z" fill="#dc2626" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 10h20l8 9H20z" fill="#facc15" stroke="#111" stroke-width="2"/><circle cx="22" cy="30" r="6.5" fill="#111"/><circle cx="62" cy="30" r="6.5" fill="#111"/></svg></div>
+  <h2 class="hw rv">Let’s take it for a ride.</h2>
+  <small class="rv" style="--d:.3s">her driving clip plays here</small>
+</section>
+
+<section class="c c7" id="s7">
+  <h2 class="hw rv" style="color:var(--yel)">Make a wish</h2>
+  <svg class="cake" id="cake" viewBox="0 0 200 170" aria-hidden="true"><rect x="20" y="112" width="160" height="50" fill="#fff" stroke="#111" stroke-width="3"/><rect x="20" y="112" width="160" height="14" fill="#dc2626"/><rect x="45" y="70" width="110" height="42" fill="#dc2626" stroke="#111" stroke-width="3"/><circle cx="100" cy="90" r="11" fill="#facc15"/><circle cx="100" cy="90" r="4" fill="#3b1d0e"/><g fill="#facc15" stroke="#111" stroke-width="2"><rect x="68" y="48" width="8" height="22"/><rect x="96" y="44" width="8" height="26"/><rect x="124" y="48" width="8" height="22"/></g><g class="fl" fill="#fde047"><ellipse cx="72" cy="40" rx="5" ry="9"/><ellipse cx="100" cy="36" rx="5" ry="9"/><ellipse cx="128" cy="40" rx="5" ry="9"/></g></svg>
+  <button class="yb" id="blow">Blow the candles</button>
+  <div class="pp msg" id="msg" hidden><i class="tp"></i><p class="hw">Happy birthday, <span id="n2"></span>!</p><p class="t">I hope today is as good as you make everyone else’s days.</p><p class="t">Coffee and cake this week?</p><p><button class="yb" id="yes">Yes, let’s</button></p><p id="ok" class="t" style="color:#dc2626" hidden>It’s a plan.</p><small>No pressure at all</small></div>
+</section>
+
+<section class="c c8" id="s8">
+  <div class="cr"><div class="cri">
+    <small>A birthday film</small><b>Table for You</b>
+    Starring<b id="n3"></b>
+    Cast<b>a sunflower, a rose, a car</b>
+    Music<b>songs she loves</b>
+    Kitchen<b>her recipes</b>
+    Directed by<b>you</b></div></div>
+  <div class="ps" id="ps" hidden>P.S. Thank you for being exactly who you are.</div>
+</section>
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<script>
+var NM="Her Name",$=function(i){return document.getElementById(i)},z=5;
+["n1","n2","n3"].forEach(function(i){$(i).textContent=NM});
+// sunflower
+(function(){var s='<rect width="100" height="100" fill="#b91c1c"/><rect x="47" y="55" width="6" height="45" fill="#111"/>',k;
+ for(k=0;k<12;k++)s+='<ellipse cx="50" cy="22" rx="7" ry="17" fill="'+(k%2?"#facc15":"#fde047")+'" transform="rotate('+k*30+' 50 42)"/>';
+ $("sf").innerHTML=s+'<circle cx="50" cy="42" r="14" fill="#3b1d0e"/><circle cx="50" cy="42" r="4" fill="#dc2626"/>'})();
+setTimeout(function(){$("cur").remove()},2600);
+// chapters appear
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("go");io.unobserve(e.target)}})},{threshold:.3});
+document.querySelectorAll(".c").forEach(function(s){io.observe(s)});
+// tracks
+document.querySelectorAll(".tr").forEach(function(b){b.onclick=function(){var on=b.classList.contains("on");document.querySelectorAll(".tr").forEach(function(x){x.classList.remove("on")});if(!on)b.classList.add("on")}});
+// photo table
+[["childhood",6,8,-6],["school",36,40,4],["college",12,52,-3],["now",58,10,6]].forEach(function(p){var e=document.createElement("div");e.className="pp dr";e.style.cssText="left:"+p[1]+"%;top:"+p[2]+"%;--r:"+p[3]+"deg";
+ e.innerHTML='<i class="tp"></i><div>photo</div><p>'+p[0]+"</p>";
+ var x=0,y=0,sx,sy;e.onpointerdown=function(ev){e.setPointerCapture(ev.pointerId);sx=ev.clientX-x;sy=ev.clientY-y;e.style.zIndex=++z;
+  e.onpointermove=function(m){x=m.clientX-sx;y=m.clientY-sy;e.style.setProperty("--tx",x+"px");e.style.setProperty("--ty",y+"px")};e.onpointerup=function(){e.onpointermove=null}};
+ $("tbl").insertBefore(e,$("tbl").firstChild)});
+// chat
+[["q","Favourite food?"],["a","Anything my mom cooks. Then pizza."],["q","Best advice you got?"],["a","Stay curious, eat well."]].forEach(function(m,i){var d=document.createElement("div");d.className="pp bb2 "+m[0];d.style.setProperty("--i",i);d.textContent=m[1];$("chat").appendChild(d)});
+// inhaler
+var F=["🍕","🍟","🍩","🌮","🍰","🍜","🥐","🍓"];
+$("inh").onclick=function(){var b=this,w=b.parentNode,i;b.classList.remove("sh");void b.offsetWidth;b.classList.add("sh");
+ for(i=0;i<9;i++){var s=document.createElement("span");s.className="fd";s.textContent=F[Math.floor(Math.random()*F.length)];s.style.setProperty("--x",(Math.random()*260-40)+"px");s.style.setProperty("--y",(Math.random()*240-190)+"px");s.style.setProperty("--r",(Math.random()*360-180)+"deg");w.appendChild(s);setTimeout(function(e){e.remove()},1350,s)}};
+// confetti
+var cv=$("cv"),cx=cv.getContext("2d"),ps=[],run=0;
+function sz(){cv.width=innerWidth;cv.height=innerHeight}sz();addEventListener("resize",sz);
+function burst(){var c=["#dc2626","#facc15","#fff","#111"],i;for(i=0;i<170;i++)ps.push({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*16,vy:Math.random()*-15-3,c:c[i%4],r:Math.random()*6+4,l:150});if(!run){run=1;dw()}}
+function dw(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.r,p.r*.6)});ps=ps.filter(function(p){return p.l>0});if(ps.length)requestAnimationFrame(dw);else{run=0;cx.clearRect(0,0,cv.width,cv.height)}}
+// cake
+$("blow").onclick=function(){this.hidden=true;$("cake").classList.add("off");$("s7").classList.add("dim");setTimeout(function(){$("msg").hidden=false;burst()},900)};
+$("yes").onclick=function(){$("ok").hidden=false;burst()};
+document.querySelector(".cri").addEventListener("animationend",function(){$("ps").hidden=false});
+</script>
+</body>
+</html>
